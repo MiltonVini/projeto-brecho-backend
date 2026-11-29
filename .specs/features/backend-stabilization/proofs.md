@@ -1,9 +1,9 @@
 # backend-stabilization proofs
 
-**HEAD**: abbf8a0
+**HEAD**: 20c35d5
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 34 pass, 0 fail
+**Result**: 35 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -37,6 +37,7 @@
 | C30 | `run unit / ✓ UpdateProductUseCase > clears is_sold when a sold out multiple product is restocked` | pass |
 | C31 | `run unit / ✓ UpdateProductUseCase > rejects a negative stock` | pass |
 | C32 | `run unit / ✓ GetProductDetailsUseCase > rejects a missing or deleted product` | pass |
+| C33 | `run unit / ✓ CreateProductUseCase > rejects a negative stock on creation` | pass |
 | C23 | `run unit / ✓ GetProductsUseCase > filters products by description ignoring case` | pass |
 | C24 | `run unit / ✓ GetProductsUseCase > returns an empty list when search matches nothing` | pass |
 | Build | `npm run build` | pass |
@@ -47,8 +48,8 @@
 `Run unit` - exit 0
 
 ```
-   Start at  22:55:02
-   Duration  867ms (transform 429ms, setup 0ms, collect 1.00s, tests 106ms, environment 2ms, prepare 827ms)
+   Start at  23:00:24
+   Duration  878ms (transform 422ms, setup 0ms, collect 1.05s, tests 111ms, environment 3ms, prepare 824ms)
 
 stderr | src/http/test/error-handler.spec.ts > errorHandler > responds 500 when the route throws an unexpected error
 Error: unexpected failure
