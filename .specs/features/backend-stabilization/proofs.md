@@ -1,6 +1,6 @@
 # backend-stabilization proofs
 
-**HEAD**: 20c35d5
+**HEAD**: 19c6818
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 35 pass, 0 fail
@@ -48,8 +48,8 @@
 `Run unit` - exit 0
 
 ```
-   Start at  23:00:24
-   Duration  878ms (transform 422ms, setup 0ms, collect 1.05s, tests 111ms, environment 3ms, prepare 824ms)
+   Start at  23:02:49
+   Duration  897ms (transform 355ms, setup 0ms, collect 997ms, tests 100ms, environment 2ms, prepare 827ms)
 
 stderr | src/http/test/error-handler.spec.ts > errorHandler > responds 500 when the route throws an unexpected error
 Error: unexpected failure

@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 9,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::assert the exact error message a criterion fixes not only the error class",
+      "text": "Assert the exact error message a criterion fixes, not only the error class",
+      "signal": "weak_test",
+      "scope": "use-cases",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md C4 (use-cases)"
+      ],
+      "created": "2026-11-29T02:03:20Z",
+      "last_seen": "2026-11-29T02:03:20Z"
+    },
+    {
+      "id": "L-002",
+      "key": "weak_test::a criterion that fixes an http status needs a test at the layer that produces the status not only at the use case",
+      "text": "A criterion that fixes an HTTP status needs a test at the layer that produces the status, not only at the use case",
+      "signal": "weak_test",
+      "scope": "http",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md C4, C9 (http)"
+      ],
+      "created": "2026-11-29T02:03:20Z",
+      "last_seen": "2026-11-29T02:03:20Z"
+    },
+    {
+      "id": "L-003",
+      "key": "weak_test::remove fallbacks in in memory repositories that let a test pass under both branches",
+      "text": "Remove fallbacks in in-memory repositories that let a test pass under both branches",
+      "signal": "weak_test",
+      "scope": "repositories",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md C16 (repositories)"
+      ],
+      "created": "2026-11-29T02:03:20Z",
+      "last_seen": "2026-11-29T02:03:20Z"
+    },
+    {
+      "id": "L-004",
+      "key": "ac_gap::reject an empty collection before any write an empty list must never answer success",
+      "text": "Reject an empty collection before any write; an empty list must never answer success",
+      "signal": "ac_gap",
+      "scope": "use-cases",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/http/controllers/sales/insert-sales-controller.ts:16 (use-cases)"
+      ],
+      "created": "2026-11-29T02:03:20Z",
+      "last_seen": "2026-11-29T02:03:20Z"
+    },
+    {
+      "id": "L-005",
+      "key": "ac_gap::a controller catch that returns one status for every error hides domain errors and infrastructure failures alike",
+      "text": "A controller catch that returns one status for every error hides domain errors and infrastructure failures alike",
+      "signal": "ac_gap",
+      "scope": "http",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/http/controllers/sales/insert-sales-controller.ts:31 (http)"
+      ],
+      "created": "2026-11-29T02:03:20Z",
+      "last_seen": "2026-11-29T02:03:20Z"
+    },
+    {
+      "id": "L-006",
+      "key": "ac_gap::a ubiquitous invariant must be guarded on every path that persists it not only the path the feature touched",
+      "text": "A ubiquitous invariant must be guarded on every path that persists it, not only the path the feature touched",
+      "signal": "ac_gap",
+      "scope": "use-cases",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md C10 (use-cases)"
+      ],
+      "created": "2026-11-29T02:03:20Z",
+      "last_seen": "2026-11-29T02:03:20Z"
+    },
+    {
+      "id": "L-007",
+      "key": "ac_gap::a read by id must apply the same soft delete filter the listing applies",
+      "text": "A read by id must apply the same soft-delete filter the listing applies",
+      "signal": "ac_gap",
+      "scope": "repositories",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/use-cases/get-product-details-use-case.ts:9 (repositories)"
+      ],
+      "created": "2026-11-29T02:03:21Z",
+      "last_seen": "2026-11-29T02:03:21Z"
+    },
+    {
+      "id": "L-008",
+      "key": "ac_gap::a rule that sets a flag needs a stated rule for clearing it or the entity gets stuck",
+      "text": "A rule that sets a flag needs a stated rule for clearing it, or the entity gets stuck",
+      "signal": "ac_gap",
+      "scope": "use-cases",
+      "status": "candidate",
+      "features": [
+        "backend-stabilization"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md C30 (use-cases)"
+      ],
+      "created": "2026-11-29T02:03:21Z",
+      "last_seen": "2026-11-29T02:03:21Z"
+    }
+  ]
+}

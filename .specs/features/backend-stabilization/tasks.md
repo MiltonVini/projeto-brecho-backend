@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/backend-stabilization/design.md`
-**Status**: In Progress
+**Status**: Done
 **Approved**: 2026-11-28 - user: "Pode iniciar! Execução inline"
 **Build**: `npm run build; npx eslint src --ext .ts`
 **Run unit**: `npx vitest run --reporter=verbose`
@@ -614,7 +614,7 @@ Proof: run unit | ✓ GetProductsUseCase > returns an empty list when search mat
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** 2026-11-28 - user: "faz a correção InsertProductsInBagUseCase: productInfo?.is_sold === false deixa passar produto inexistente" e "grava item a item: se o terceiro produto falhar, os dois primeiros já estão na sacola... merece o mesmo tratamento" - viraram STAB-25 a STAB-27 e a task T15, em uma Fase 5 acrescentada; executada logo após a Fase 2, antes da Fase 3, por depender apenas de T7. 2026-11-28 - migração antiga `20250408161229_add_email_column_to_clients_table` estava meio aplicada no banco local (coluna `email` já existia como NOT NULL, `instagram_name` seguia nullable): registrada com `migrate resolve --applied`, sem alterar constraints dos dados. Drift remanescente: `clients.instagram_name` nullable no banco e obrigatório no schema. 2026-11-28 - Postgres local: user: "Pinar a imagem em PG 16 (recomendado)" - imagem fixada no docker-compose.yml, sem perda dos dados; migração do T3 aplicada com `prisma migrate deploy` depois. 2026-11-28 - edição não commitada do docker-compose.yml: user: "É minha, deixa como está" - não commitar nem descartar. Em 2026-11-28, no fechamento, user: "Commita o pin num chore separado" - a edição foi versionada junto com o pin da imagem.
-**Dispatched:** 2026-11-28 - Verifier (independent sub-agent) at HEAD be70f77, diff range 2d60191..be70f77. Screens sub-agent não despachado: nenhum critério cita capture.
+**Dispatched:** 2026-11-28 - Verifier (independent sub-agent) at HEAD be70f77, diff range 2d60191..be70f77 - returned: FAIL, 11 findings. Estendido em abbf8a0 para julgar C28-C32 (todos holds, mais um defeito novo no caminho de criação) - returned. Estendido em 20c35d5 para julgar C33 - returned: holds. Screens sub-agent não despachado: nenhum critério cita capture.
 **Walked:** none - feature sem tela; as histórias são verificadas pelos testes de use case
 
 ---
