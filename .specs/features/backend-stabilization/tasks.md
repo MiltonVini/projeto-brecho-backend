@@ -77,6 +77,14 @@ Edição e exclusão lógica com bloqueio por sacola ativa.
 T11 → T12 → T13 → T14
 ```
 
+### Phase 5: Integridade da sacola
+
+Acrescentada durante a execução, a pedido do usuário. Depende apenas de T7 e foi executada logo após a Fase 2.
+
+```
+T7 → T15
+```
+
 ---
 
 ## Task Breakdown
@@ -424,6 +432,32 @@ T11 → T12 → T13 → T14
 
 ---
 
+### T15: ✅ Inserção em sacola atômica e com produto inexistente recusado
+
+**What**: Validar a lista inteira antes de gravar e persistir os produtos da sacola numa única chamada.
+**Where**: `src/use-cases/insert-products-bag.ts`
+**Depends on**: T7
+**Reuses**: `findManyByIds` de T4; padrão de efeito calculado de T5 (AD-001)
+**Requirement**: STAB-25
+
+**Done when**:
+
+- [x] `createMany(data: IBagProductCreateInput[]): Promise<void>` na interface e nas duas implementações
+- [x] Produto inexistente na lista lança `ProductNotFoundError`, corrigindo `productInfo?.is_sold === false`, que deixava passar porque `undefined === false` é falso
+- [x] A lista inteira é validada antes da primeira escrita
+- [x] A persistência acontece em uma única chamada a `createMany`
+- [x] `insertProductsInBag` traduz `ProductNotFoundError` para 404
+- [x] Spec de inserção em sacola estendida cobrindo STAB-25, STAB-26 e STAB-27
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 21 tests pass (no silent deletions)
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `fix(bags): inserir produtos em sacola valida antes de gravar`
+
+---
+
 ## Checks
 
 **Run unit**: `npx vitest run --reporter=verbose`
@@ -496,6 +530,15 @@ Proof: run unit | ✓ DeleteClientUseCase > omits deleted clients from the listi
 **C22** - Atualizar ou excluir cliente inexistente é recusado com "Client not found" (STAB-22, AC 1)
 Proof: run unit | ✓ UpdateClientUseCase > rejects update and delete of a missing client
 
+**C25** - Produto inexistente na lista recusa a inserção com "Product not found" (STAB-25, AC 1)
+Proof: run unit | ✓ InsertProductsInBagUseCase > rejects when a product in the list does not exist
+
+**C26** - Produto não vendido na lista não deixa nenhum registro em bag_products (STAB-26, AC 1)
+Proof: run unit | ✓ InsertProductsInBagUseCase > creates no bag product when a product in the list is not sold
+
+**C27** - A inserção em sacola persiste todos os produtos numa única chamada (STAB-27, AC 1)
+Proof: run unit | ✓ InsertProductsInBagUseCase > persists every product in a single call
+
 **C23** - Busca por descrição ignora maiúsculas e minúsculas (STAB-23, AC 1)
 Proof: run unit | ✓ GetProductsUseCase > filters products by description ignoring case
 
@@ -508,7 +551,7 @@ Proof: run unit | ✓ GetProductsUseCase > returns an empty list when search mat
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** 2026-11-28 - migração antiga `20250408161229_add_email_column_to_clients_table` estava meio aplicada no banco local (coluna `email` já existia como NOT NULL, `instagram_name` seguia nullable): registrada com `migrate resolve --applied`, sem alterar constraints dos dados. Drift remanescente: `clients.instagram_name` nullable no banco e obrigatório no schema. 2026-11-28 - Postgres local: user: "Pinar a imagem em PG 16 (recomendado)" - imagem fixada no docker-compose.yml, sem perda dos dados; migração do T3 aplicada com `prisma migrate deploy` depois. 2026-11-28 - edição não commitada do docker-compose.yml: user: "É minha, deixa como está" - não commitar nem descartar; pendente antes de `check_proofs.py`, que exige árvore limpa.
+**Settled mid-build:** 2026-11-28 - user: "faz a correção InsertProductsInBagUseCase: productInfo?.is_sold === false deixa passar produto inexistente" e "grava item a item: se o terceiro produto falhar, os dois primeiros já estão na sacola... merece o mesmo tratamento" - viraram STAB-25 a STAB-27 e a task T15, em uma Fase 5 acrescentada; executada logo após a Fase 2, antes da Fase 3, por depender apenas de T7. 2026-11-28 - migração antiga `20250408161229_add_email_column_to_clients_table` estava meio aplicada no banco local (coluna `email` já existia como NOT NULL, `instagram_name` seguia nullable): registrada com `migrate resolve --applied`, sem alterar constraints dos dados. Drift remanescente: `clients.instagram_name` nullable no banco e obrigatório no schema. 2026-11-28 - Postgres local: user: "Pinar a imagem em PG 16 (recomendado)" - imagem fixada no docker-compose.yml, sem perda dos dados; migração do T3 aplicada com `prisma migrate deploy` depois. 2026-11-28 - edição não commitada do docker-compose.yml: user: "É minha, deixa como está" - não commitar nem descartar; pendente antes de `check_proofs.py`, que exige árvore limpa.
 **Dispatched:** none
 **Walked:** none - feature sem tela; as histórias são verificadas pelos testes de use case
 
@@ -517,12 +560,13 @@ The feature's live state, written as it happens - a compaction gives no warning.
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 Phase 1:  T1 ------→ T2 ------→ T3
 Phase 2:  T3 ------→ T4 ------→ T5 ------→ T6 ------→ T7
 Phase 3:  T7 ------→ T8 ------→ T9 ------→ T10 -----→ T11
 Phase 4:  T11 -----→ T12 -----→ T13 -----→ T14
+Phase 5:  T7 ------→ T15
 ```
 
 Execution is strictly sequential - there is no intra-phase parallelism.

@@ -123,6 +123,22 @@ Toda ambiguidade está resolvida ou registrada aqui.
 
 ---
 
+### P1: Integridade da inserção em sacola ⭐ MVP
+
+**User Story**: Como dona do brechó, quero que montar uma sacola grave todas as peças ou nenhuma, para não ficar com sacola pela metade quando algo dá errado.
+
+**Why P1**: Mesma classe de falha que a venda tinha antes de STAB-06, encontrada durante a execução e acrescentada a pedido do usuário em 2026-11-28.
+
+**Acceptance Criteria**:
+
+1. **STAB-25** — IF algum produto da lista de inserção em sacola não existe THEN o sistema SHALL responder HTTP 404 com a mensagem "Product not found".
+2. **STAB-26** — IF algum produto da lista de inserção em sacola não está vendido THEN o sistema SHALL manter a tabela `bag_products` sem nenhum registro novo.
+3. **STAB-27** — The system SHALL persistir todos os produtos de uma inserção em sacola ou nenhum.
+
+**Independent Test**: Montar uma sacola com três peças em que a terceira não foi vendida e verificar que nenhuma das três entrou.
+
+---
+
 ### P3: Busca de produtos por descrição
 
 **User Story**: Como dona do brechó, quero procurar uma peça pela descrição, para achá-la rápido ao montar uma sacola.
@@ -144,6 +160,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 - IF a mesma peça única aparece duas vezes na lista de uma venda THEN o sistema SHALL responder HTTP 409 com a mensagem "Product already sold."
 - WHEN um produto excluído logicamente é solicitado por id THEN o sistema SHALL responder HTTP 404 com a mensagem "Product not found".
 - IF a atualização de produto envia `stock` negativo THEN o sistema SHALL responder HTTP 400 com a mensagem "Validation error."
+- IF a lista de inserção em sacola contém um produto inexistente THEN o sistema SHALL recusar a inserção inteira
 
 ---
 
@@ -175,10 +192,13 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-22 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-23 | P3: Busca de produtos | Tasks | Pending |
 | STAB-24 | P3: Busca de produtos | Tasks | Pending |
+| STAB-25 | P1: Integridade da inserção em sacola | Implementing | Implemented (T15) |
+| STAB-26 | P1: Integridade da inserção em sacola | Implementing | Implemented (T15) |
+| STAB-27 | P1: Integridade da inserção em sacola | Implementing | Implemented (T15) |
 
 **ID format:** `STAB-[NUMBER]`
 
-**Coverage:** 24 total, 0 mapeados para tasks, 24 não mapeados (a fase Tasks resolve).
+**Coverage:** 27 total, 0 mapeados para tasks, 24 não mapeados (a fase Tasks resolve).
 
 ---
 

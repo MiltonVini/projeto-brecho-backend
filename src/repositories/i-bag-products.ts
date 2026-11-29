@@ -7,4 +7,5 @@ export type IBagProductCreateInput = {
 
 export interface IBagProductsRepository {
   create(data: IBagProductCreateInput): Promise<BagProducts>
+  createMany(data: IBagProductCreateInput[]): Promise<void>
 }

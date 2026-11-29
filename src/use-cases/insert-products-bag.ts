@@ -3,6 +3,7 @@ import { IBagRepository } from '@/repositories/i-bag-repository'
 import { IProductRepository } from '@/repositories/i-products-repository'
 import { ProductNotSold } from './errors/product-not-sold-error'
 import { ClientHasNoActiveBagError } from './errors/client-has-no-active-bag-error'
+import { ProductNotFoundError } from './errors/product-not-found-error'
 
 export interface inserProductsInBagRequest {
   client_id: string
@@ -29,17 +30,32 @@ export class InsertProductsInBagUseCase {
       throw new ClientHasNoActiveBagError()
     }
 
-    for (const product of data.product_list) {
-      const productInfo = await this.productRepository.findById(product)
+    const products = await this.productRepository.findManyByIds(
+      data.product_list,
+    )
 
-      if (productInfo?.is_sold === false) {
-        throw new ProductNotSold()
+    const productsById = new Map(
+      products.map((product) => [product.id, product]),
+    )
+
+    // a lista inteira e validada antes da primeira escrita
+    for (const product_id of data.product_list) {
+      const product = productsById.get(product_id)
+
+      if (!product) {
+        throw new ProductNotFoundError()
       }
 
-      await this.bagProductsRepository.create({
-        bag_id: clientActiveBag.id,
-        product_id: product,
-      })
+      if (!product.is_sold) {
+        throw new ProductNotSold()
+      }
     }
+
+    await this.bagProductsRepository.createMany(
+      data.product_list.map((product_id) => ({
+        bag_id: clientActiveBag.id,
+        product_id,
+      })),
+    )
   }
 }

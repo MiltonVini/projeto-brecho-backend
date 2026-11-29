@@ -4,6 +4,7 @@ import { PrismaProductRepository } from '@/repositories/prisma/products-reposito
 import { InsertProductsInBagUseCase } from '@/use-cases/insert-products-bag'
 import { ClientHasNoActiveBagError } from '@/use-cases/errors/client-has-no-active-bag-error'
 import { ProductNotSold } from '@/use-cases/errors/product-not-sold-error'
+import { ProductNotFoundError } from '@/use-cases/errors/product-not-found-error'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
@@ -34,6 +35,12 @@ export async function insertProductsInBag(
 
     return reply.status(201).send()
   } catch (error) {
+    if (error instanceof ProductNotFoundError) {
+      return reply.status(404).send({
+        message: error.message,
+      })
+    }
+
     if (
       error instanceof ClientHasNoActiveBagError ||
       error instanceof ProductNotSold

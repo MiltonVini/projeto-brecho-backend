@@ -7,6 +7,7 @@ import {
 
 export class InMemoryBagProductsRepository implements IBagProductsRepository {
   public bagProducts: BagProducts[] = []
+  public createManyCalls = 0
 
   async create(data: IBagProductCreateInput) {
     const bagProduct: BagProducts = {
@@ -17,5 +18,17 @@ export class InMemoryBagProductsRepository implements IBagProductsRepository {
 
     this.bagProducts.push(bagProduct)
     return bagProduct
+  }
+
+  async createMany(data: IBagProductCreateInput[]) {
+    this.createManyCalls += 1
+
+    for (const bagProduct of data) {
+      this.bagProducts.push({
+        id: randomUUID(),
+        bag_id: bagProduct.bag_id,
+        product_id: bagProduct.product_id,
+      })
+    }
   }
 }

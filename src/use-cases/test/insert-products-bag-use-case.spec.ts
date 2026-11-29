@@ -6,11 +6,33 @@ import { InMemoryBagProductsRepository } from '@/repositories/in-memory/in-memor
 import { InMemoryProductRepository } from '@/repositories/in-memory/in-memory-products-repository'
 import { InsertProductsInBagUseCase } from '../insert-products-bag'
 import { ClientHasNoActiveBagError } from '../errors/client-has-no-active-bag-error'
+import { ProductNotFoundError } from '../errors/product-not-found-error'
+import { ProductNotSold } from '../errors/product-not-sold-error'
 
 let bagRepository: InMemoryBagRepository
 let bagProductsRepository: InMemoryBagProductsRepository
 let productRepository: InMemoryProductRepository
 let sut: InsertProductsInBagUseCase
+
+async function createSoldProduct(sold = true) {
+  const product = await productRepository.create({
+    description: 'Saia midi',
+    price: 90,
+    cost: 30,
+    stock: 1,
+    stock_type: StockType.single,
+  })
+
+  if (sold) {
+    productRepository.applySaleUpdate({
+      id: product.id,
+      stock: 1,
+      is_sold: true,
+    })
+  }
+
+  return product
+}
 
 describe('InsertProductsInBagUseCase', () => {
   beforeEach(() => {
@@ -62,5 +84,49 @@ describe('InsertProductsInBagUseCase', () => {
     ).rejects.toBeInstanceOf(ClientHasNoActiveBagError)
 
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
+  })
+
+  it('rejects when a product in the list does not exist', async () => {
+    const client_id = randomUUID()
+    await bagRepository.create({ client_id })
+    const product = await createSoldProduct()
+
+    await expect(() =>
+      sut.execute({ client_id, product_list: [product.id, randomUUID()] }),
+    ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    expect(bagProductsRepository.bagProducts).toHaveLength(0)
+  })
+
+  it('creates no bag product when a product in the list is not sold', async () => {
+    const client_id = randomUUID()
+    await bagRepository.create({ client_id })
+    const sold = await createSoldProduct()
+    const notSold = await createSoldProduct(false)
+
+    await expect(() =>
+      sut.execute({ client_id, product_list: [sold.id, notSold.id] }),
+    ).rejects.toBeInstanceOf(ProductNotSold)
+
+    expect(bagProductsRepository.bagProducts).toHaveLength(0)
+  })
+
+  it('persists every product in a single call', async () => {
+    const client_id = randomUUID()
+    const bag = await bagRepository.create({ client_id })
+    const first = await createSoldProduct()
+    const second = await createSoldProduct()
+    const third = await createSoldProduct()
+
+    await sut.execute({
+      client_id,
+      product_list: [first.id, second.id, third.id],
+    })
+
+    expect(bagProductsRepository.createManyCalls).toBe(1)
+    expect(bagProductsRepository.bagProducts).toHaveLength(3)
+    expect(
+      bagProductsRepository.bagProducts.every((bp) => bp.bag_id === bag.id),
+    ).toBe(true)
   })
 })
