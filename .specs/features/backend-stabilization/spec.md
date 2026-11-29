@@ -185,7 +185,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-15 | P2: Correção e remoção de produtos | Implementing | Implemented (T8) |
 | STAB-16 | P2: Correção e remoção de produtos | Implementing | Implemented (T10) |
 | STAB-17 | P2: Correção e remoção de produtos | Implementing | Implemented (T10) |
-| STAB-18 | P2: Correção e remoção de clientes | Tasks | Pending |
+| STAB-18 | P2: Correção e remoção de clientes | Implementing | Implemented (T12) |
 | STAB-19 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-20 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-21 | P2: Correção e remoção de clientes | Tasks | Pending |

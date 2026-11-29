@@ -366,7 +366,7 @@ T7 → T15
 
 ---
 
-### T12: Use case de atualização de cliente
+### T12: ✅ Use case de atualização de cliente
 
 **What**: Criar o use case que atualiza os dados cadastrais do cliente.
 **Where**: `src/use-cases/update-client-use-case.ts`
@@ -376,12 +376,13 @@ T7 → T15
 
 **Done when**:
 
-- [ ] `update` e `softDelete` acrescentados à interface de clientes e às duas implementações
-- [ ] `name`, `instagram_name` e `email` são persistidos
-- [ ] Cliente inexistente ou com `deleted_at` preenchido lança `ClientNotFoundError`
-- [ ] Spec `src/use-cases/test/update-client-use-case.spec.ts` criada cobrindo STAB-18 e STAB-22
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 28 tests pass (no silent deletions)
+- [x] `update` e `softDelete` acrescentados à interface de clientes e às duas implementações
+- [x] `name`, `instagram_name` e `email` são persistidos
+- [x] Cliente inexistente ou com `deleted_at` preenchido lança `ClientNotFoundError`
+- [x] Spec `src/use-cases/test/update-client-use-case.spec.ts` criada cobrindo STAB-18 e STAB-22
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 32 tests pass (plano previa 28, antes do T15 e do teste extra do T6)
+- [~] O teste de STAB-22 cobre só o update neste commit; a metade do delete entra em T13
 
 **Tests**: unit
 **Gate**: quick
