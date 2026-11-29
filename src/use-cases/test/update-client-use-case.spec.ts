@@ -2,10 +2,13 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { randomUUID } from 'crypto'
 import { InMemoryClientRepository } from '@/repositories/in-memory/in-memory-client-repository'
 import { UpdateClientUseCase } from '../update-client-use-case'
+import { DeleteClientUseCase } from '../delete-client-use-case'
+import { InMemoryBagRepository } from '@/repositories/in-memory/in-memory-bag-repository'
 import { ClientNotFoundError } from '../errors/client-not-found-error'
 
 let clientRepository: InMemoryClientRepository
 let sut: UpdateClientUseCase
+let deleteClient: DeleteClientUseCase
 
 async function createClient() {
   return clientRepository.create({
@@ -19,6 +22,10 @@ describe('UpdateClientUseCase', () => {
   beforeEach(() => {
     clientRepository = new InMemoryClientRepository()
     sut = new UpdateClientUseCase(clientRepository)
+    deleteClient = new DeleteClientUseCase(
+      clientRepository,
+      new InMemoryBagRepository(),
+    )
   })
 
   it('updates name instagram_name and email', async () => {
@@ -37,9 +44,15 @@ describe('UpdateClientUseCase', () => {
   })
 
   it('rejects update and delete of a missing client', async () => {
+    const missing = randomUUID()
+
     await expect(() =>
-      sut.execute({ id: randomUUID(), name: 'inexistente' }),
+      sut.execute({ id: missing, name: 'inexistente' }),
     ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() => deleteClient.execute(missing)).rejects.toBeInstanceOf(
+      ClientNotFoundError,
+    )
 
     const removed = await createClient()
     await clientRepository.softDelete(removed.id)
@@ -47,5 +60,9 @@ describe('UpdateClientUseCase', () => {
     await expect(() =>
       sut.execute({ id: removed.id, name: 'excluido' }),
     ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() => deleteClient.execute(removed.id)).rejects.toBeInstanceOf(
+      ClientNotFoundError,
+    )
   })
 })

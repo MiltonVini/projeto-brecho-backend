@@ -382,7 +382,7 @@ T7 → T15
 - [x] Spec `src/use-cases/test/update-client-use-case.spec.ts` criada cobrindo STAB-18 e STAB-22
 - [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
 - [x] Test count: 32 tests pass (plano previa 28, antes do T15 e do teste extra do T6)
-- [~] O teste de STAB-22 cobre só o update neste commit; a metade do delete entra em T13
+- [x] O teste de STAB-22 passou a cobrir update e delete em T13
 
 **Tests**: unit
 **Gate**: quick
@@ -391,7 +391,7 @@ T7 → T15
 
 ---
 
-### T13: Use case de exclusão lógica de cliente
+### T13: ✅ Use case de exclusão lógica de cliente
 
 **What**: Criar o use case que exclui logicamente o cliente, bloqueando quando há sacola ativa.
 **Where**: `src/use-cases/delete-client-use-case.ts`
@@ -401,13 +401,13 @@ T7 → T15
 
 **Done when**:
 
-- [ ] `ClientHasActiveBagError` criado em `src/use-cases/errors/client-has-active-bag-error.ts` com a mensagem "Cannot delete a client with an active bag."
-- [ ] Cliente sem sacola ativa tem `deleted_at` preenchido
-- [ ] Cliente com sacola ativa lança `ClientHasActiveBagError`
-- [ ] Listagem de clientes omite os excluídos
-- [ ] Spec `src/use-cases/test/delete-client-use-case.spec.ts` criada cobrindo STAB-19, STAB-20 e STAB-21
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 31 tests pass (no silent deletions)
+- [x] `ClientHasActiveBagError` criado em `src/use-cases/errors/client-has-active-bag-error.ts` com a mensagem "Cannot delete a client with an active bag."
+- [x] Cliente sem sacola ativa tem `deleted_at` preenchido
+- [x] Cliente com sacola ativa lança `ClientHasActiveBagError`
+- [x] Listagem de clientes omite os excluídos
+- [x] Spec `src/use-cases/test/delete-client-use-case.spec.ts` criada cobrindo STAB-19, STAB-20 e STAB-21
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 35 tests pass (plano previa 31, antes do T15 e do teste extra do T6)
 
 **Tests**: unit
 **Gate**: quick
