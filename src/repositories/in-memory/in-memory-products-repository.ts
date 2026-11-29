@@ -48,6 +48,7 @@ export class InMemoryProductRepository implements IProductRepository {
             : current.cost,
         stock: data.stock !== undefined ? data.stock : current.stock,
         stock_type: data.stock_type ?? current.stock_type,
+        is_sold: data.is_sold ?? current.is_sold,
         updated_at: data.updated_at,
       }
     }
@@ -55,14 +56,6 @@ export class InMemoryProductRepository implements IProductRepository {
 
   async findById(id: string) {
     return this.products.find((p) => p.id === id) || null
-  }
-
-  async clearSold(id: string) {
-    const index = this.products.findIndex((p) => p.id === id)
-
-    if (index >= 0) {
-      this.products[index].is_sold = false
-    }
   }
 
   async findManyByIds(ids: string[]) {

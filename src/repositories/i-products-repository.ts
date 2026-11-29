@@ -7,6 +7,7 @@ export interface ProductUpdateInput {
   cost?: number
   stock?: number | null
   stock_type?: StockType
+  is_sold?: boolean
   updated_at: Date
 }
 
@@ -22,7 +23,6 @@ export interface IProductRepository {
   findManyByIds(ids: string[]): Promise<Product[]>
   softDelete(id: string): Promise<void>
   updateToSold(id: string): Promise<void>
-  clearSold(id: string): Promise<void>
   findProductStockType(id: string): Promise<StockType | null>
   findAll(data: IProductFindInput): Promise<Product[]>
 }

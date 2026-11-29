@@ -1,9 +1,9 @@
 # backend-stabilization proofs
 
-**HEAD**: be70f77
+**HEAD**: abbf8a0
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 29 pass, 0 fail
+**Result**: 34 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -32,6 +32,11 @@
 | C25 | `run unit / ✓ InsertProductsInBagUseCase > rejects when a product in the list does not exist` | pass |
 | C26 | `run unit / ✓ InsertProductsInBagUseCase > creates no bag product when a product in the list is not sold` | pass |
 | C27 | `run unit / ✓ InsertProductsInBagUseCase > persists every product in a single call` | pass |
+| C28 | `run unit / ✓ InsertSalesUseCase > rejects an empty product list` | pass |
+| C29 | `run unit / ✓ InsertProductsInBagUseCase > rejects an empty product list` | pass |
+| C30 | `run unit / ✓ UpdateProductUseCase > clears is_sold when a sold out multiple product is restocked` | pass |
+| C31 | `run unit / ✓ UpdateProductUseCase > rejects a negative stock` | pass |
+| C32 | `run unit / ✓ GetProductDetailsUseCase > rejects a missing or deleted product` | pass |
 | C23 | `run unit / ✓ GetProductsUseCase > filters products by description ignoring case` | pass |
 | C24 | `run unit / ✓ GetProductsUseCase > returns an empty list when search matches nothing` | pass |
 | Build | `npm run build` | pass |
@@ -42,8 +47,8 @@
 `Run unit` - exit 0
 
 ```
-   Start at  22:44:03
-   Duration  881ms (transform 389ms, setup 0ms, collect 989ms, tests 87ms, environment 2ms, prepare 767ms)
+   Start at  22:55:02
+   Duration  867ms (transform 429ms, setup 0ms, collect 1.00s, tests 106ms, environment 2ms, prepare 827ms)
 
 stderr | src/http/test/error-handler.spec.ts > errorHandler > responds 500 when the route throws an unexpected error
 Error: unexpected failure

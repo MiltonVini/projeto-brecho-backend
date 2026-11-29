@@ -54,20 +54,9 @@ export class UpdateProductUseCase {
       }
     }
 
-    const update: ProductUpdateInput = {
-      id: data.id,
-      description: data.description,
-      price: data.price,
-      cost: data.cost,
-      stock: data.stock,
-      stock_type: data.stock_type,
-      updated_at: new Date(),
-    }
-
-    await this.productRepository.update(update)
-
     // repor estoque de uma peca de estoque multiplo esgotada devolve ela ao
-    // catalogo; sem isso is_sold ficaria verdadeiro para sempre
+    // catalogo; vai na mesma escrita do update, para nao existir estado
+    // intermediario com stock > 0 e is_sold verdadeiro
     const stockType = data.stock_type ?? product.stock_type
     const restocked =
       stockType === 'multiple' &&
@@ -75,9 +64,18 @@ export class UpdateProductUseCase {
       data.stock !== undefined &&
       data.stock > 0
 
-    if (restocked) {
-      await this.productRepository.clearSold(data.id)
+    const update: ProductUpdateInput = {
+      id: data.id,
+      description: data.description,
+      price: data.price,
+      cost: data.cost,
+      stock: data.stock,
+      stock_type: data.stock_type,
+      is_sold: restocked ? false : undefined,
+      updated_at: new Date(),
     }
+
+    await this.productRepository.update(update)
 
     const updated = await this.productRepository.findById(data.id)
 

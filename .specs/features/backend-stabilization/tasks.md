@@ -492,7 +492,8 @@ T15 → T16
 - [x] O dublê da sacola perde o fallback `sale.price`, que fazia o teste de STAB-16 não poder falhar
 - [x] Os testes de C2, C4, C9, C17, C20, C22 e C25 passam a asserir a mensagem que o critério fixa, não só a classe
 - [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
-- [x] Test count: 40 tests pass (no silent deletions)
+- [x] Test count: 41 tests pass (no silent deletions)
+- [x] Segunda rodada do Verifier: invariante de STAB-10 ainda furada na criação de produto, fechada por STAB-33; `is_sold` passa a ir na mesma escrita do update, no lugar de um `clearSold` separado
 
 **Tests**: unit
 **Gate**: build
@@ -596,6 +597,9 @@ Proof: run unit | ✓ UpdateProductUseCase > rejects a negative stock
 
 **C32** - Produto inexistente ou excluído solicitado por id é recusado (STAB-32, AC 1)
 Proof: run unit | ✓ GetProductDetailsUseCase > rejects a missing or deleted product
+
+**C33** - Criação de produto com estoque negativo é recusada (STAB-33, AC 1)
+Proof: run unit | ✓ CreateProductUseCase > rejects a negative stock on creation
 
 **C23** - Busca por descrição ignora maiúsculas e minúsculas (STAB-23, AC 1)
 Proof: run unit | ✓ GetProductsUseCase > filters products by description ignoring case

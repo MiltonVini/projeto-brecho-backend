@@ -30,6 +30,7 @@ export class PrismaProductRepository implements IProductRepository {
         cost: data.cost,
         stock: data.stock,
         stock_type: data.stock_type,
+        is_sold: data.is_sold,
         updated_at: data.updated_at,
       },
     })
@@ -42,13 +43,6 @@ export class PrismaProductRepository implements IProductRepository {
       },
     })
     return product
-  }
-
-  async clearSold(id: string) {
-    await prisma.product.update({
-      where: { id },
-      data: { is_sold: false },
-    })
   }
 
   async findManyByIds(ids: string[]) {

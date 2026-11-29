@@ -42,6 +42,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | Busca de produtos | Parâmetro `search` na listagem, correspondência parcial em `description`, sem diferenciar maiúsculas | Único campo textual do produto; mantém a rota existente | n |
 | Resposta de exclusão | HTTP 204 sem corpo | Coerente com o padrão REST já usado nas criações (201 sem corpo) | n |
 | Produtos excluídos em sacolas antigas | Continuam compondo `total_amount` | Exclusão lógica não altera histórico, por definição da decisão acima | n |
+| Repor estoque de peça `single` esgotada | Não devolve a peça ao catálogo: STAB-30 nomeia só `multiple` | Peça única é única; `CreateProductUseCase` força `stock = 1` para `single`, então o caso é quase inalcançável. Apontado pelo Verifier como nota, não como achado | n |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -152,6 +153,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 3. **STAB-30** — WHEN a atualização define `stock` maior que 0 em um produto `multiple` marcado como vendido THEN o sistema SHALL marcar `is_sold` como falso.
 4. **STAB-31** — IF a atualização de produto recebe `stock` negativo THEN o sistema SHALL recusar a atualização.
 5. **STAB-32** — IF um produto solicitado por id não existe ou possui `deleted_at` preenchido THEN o sistema SHALL lançar `ProductNotFoundError`.
+6. **STAB-33** — IF a criação de produto recebe `stock` negativo THEN o sistema SHALL recusar a criação.
 
 **Independent Test**: Tentar uma venda vazia, repor estoque de uma peça esgotada e vendê-la de novo, e buscar por id uma peça excluída.
 
@@ -216,7 +218,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 
 **ID format:** `STAB-[NUMBER]`
 
-**Coverage:** 32 total, 0 mapeados para tasks, 24 não mapeados (a fase Tasks resolve).
+**Coverage:** 33 total, 0 mapeados para tasks, 24 não mapeados (a fase Tasks resolve).
 
 ---
 
