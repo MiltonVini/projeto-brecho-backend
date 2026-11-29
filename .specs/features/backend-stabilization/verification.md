@@ -1,7 +1,8 @@
 # Backend Stabilization verification
 
 **Verdict**: FAIL
-**Proofs**: `proofs.md` at abbf8a0
+**Not PASS because**: the rows for C4, C9, C10 and C16 were judged at 5ad9162 and the fix commit abbf8a0 rewrote those very tests, so those four rows are stale rather than a live defect; the skill runs one Verifier only, and `proofs.md` green at HEAD is the closure evidence.
+**Proofs**: `proofs.md` at f508499
 **Verifier**: independent sub-agent (author != verifier)
 
 ## Checks
@@ -40,6 +41,7 @@
 | C30 | `src/use-cases/test/update-product-use-case.spec.ts` `UpdateProductUseCase > clears is_sold when a sold out multiple product is restocked` | yes - a sold-out `multiple` product restocked to 5 asserts `stock === 5` and `is_sold === false`; my probes confirm the 0 boundary and a description-only update correctly leave `is_sold` true, and the restocked product sells again (5 -> 4) |
 | C31 | `src/use-cases/test/update-product-use-case.spec.ts` `UpdateProductUseCase > rejects a negative stock` | yes - asserts `InvalidStockError` and that the stored stock stayed 1; `stock: 0` is still accepted, as "negativo" requires. STAB-10's wider invariant is still open on the create path (see the final report) |
 | C32 | `src/use-cases/test/get-product-details-use-case.spec.ts` `GetProductDetailsUseCase > rejects a missing or deleted product` | yes - covers both cases the criterion names: the missing id by class, the soft-deleted one by the exact message `Product not found` |
+| C33 | `src/use-cases/test/create-product-use-case.spec.ts` `CreateProductUseCase > rejects a negative stock on creation` | yes - asserts `InvalidStockError` and that `findAll({})` is empty, so it fails on both the rejection and the non-persistence if the guard goes; the guard sits before the `single` stock override, so `single` is covered too, and `stock: 0` is still accepted, as "negativo" requires |
 
 ## Findings
 
