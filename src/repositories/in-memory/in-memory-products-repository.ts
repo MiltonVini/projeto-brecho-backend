@@ -78,7 +78,33 @@ export class InMemoryProductRepository implements IProductRepository {
     }
   }
 
+  async softDelete(id: string) {
+    const index = this.products.findIndex((p) => p.id === id)
+
+    if (index >= 0) {
+      this.products[index].deleted_at = new Date()
+    }
+  }
+
   async findAll(data: IProductFindInput) {
-    return this.products.filter((p) => p.is_sold === data.is_sold)
+    return this.products.filter((product) => {
+      if (product.deleted_at !== null) {
+        return false
+      }
+
+      // is_sold indefinido significa sem filtro, como no Prisma
+      if (data.is_sold !== undefined && product.is_sold !== data.is_sold) {
+        return false
+      }
+
+      if (
+        data.search &&
+        !product.description.toLowerCase().includes(data.search.toLowerCase())
+      ) {
+        return false
+      }
+
+      return true
+    })
   }
 }

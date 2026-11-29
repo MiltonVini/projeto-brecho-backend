@@ -14,8 +14,15 @@ export async function getProducts(
 
     const { is_sold } = getProductsParamsSchema.parse(request.params)
 
+    const getProductsQuerySchema = z.object({
+      search: z.string().optional(),
+    })
+
+    const { search } = getProductsQuerySchema.parse(request.query)
+
     const data = {
       is_sold,
+      search,
     }
 
     const productRepository = new PrismaProductRepository()

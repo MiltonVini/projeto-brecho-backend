@@ -263,7 +263,7 @@ T7 → T15
 
 ---
 
-### T8: Listagem de produtos com busca e filtro de excluídos
+### T8: ✅ Listagem de produtos com busca e filtro de excluídos
 
 **What**: Acrescentar o parâmetro `search` e o filtro de exclusão lógica à listagem de produtos.
 **Where**: `src/use-cases/get-all-products-use-case.ts`
@@ -273,12 +273,14 @@ T7 → T15
 
 **Done when**:
 
-- [ ] `IProductFindInput` passa a aceitar `search?: string`
-- [ ] Implementação Prisma usa `contains` com `mode: 'insensitive'` e ignora `deleted_at` preenchido
-- [ ] Implementação in-memory reproduz o mesmo comportamento
-- [ ] Spec `src/use-cases/test/get-all-products-use-case.spec.ts` criada cobrindo STAB-15, STAB-23 e STAB-24
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 20 tests pass (no silent deletions)
+- [x] `IProductFindInput` passa a aceitar `search?: string`
+- [x] Implementação Prisma usa `contains` com `mode: 'insensitive'` e ignora `deleted_at` preenchido
+- [x] Implementação in-memory reproduz o mesmo comportamento
+- [x] Spec `src/use-cases/test/get-all-products-use-case.spec.ts` criada cobrindo STAB-15, STAB-23 e STAB-24
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 24 tests pass (plano previa 20, antes do T15 e do teste extra do T6)
+- [x] `softDelete` antecipado do T10 (merge backward: o teste de STAB-15 precisa de um produto excluído)
+- [x] `findAll` in-memory passa a tratar `is_sold` indefinido como ausência de filtro, como o Prisma; antes devolvia lista vazia
 
 **Tests**: unit
 **Gate**: quick
@@ -322,7 +324,7 @@ T7 → T15
 
 **Done when**:
 
-- [ ] `softDelete(id: string)` acrescentado à interface de produtos e às duas implementações
+- [x] `softDelete(id: string)` acrescentado à interface de produtos e às duas implementações (antecipado em T8)
 - [ ] Exclusão preenche `deleted_at` com a data corrente
 - [ ] Produto inexistente ou já excluído lança `ProductNotFoundError`
 - [ ] Spec `src/use-cases/test/delete-product-use-case.spec.ts` criada cobrindo STAB-14 e STAB-16, com o total da sacola verificado antes e depois

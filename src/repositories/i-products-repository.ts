@@ -10,6 +10,7 @@ export interface ProductUpdateInput {
 
 export type IProductFindInput = {
   is_sold?: boolean
+  search?: string
 }
 
 export interface IProductRepository {
@@ -17,6 +18,7 @@ export interface IProductRepository {
   update(data: ProductUpdateInput): Promise<void>
   findById(id: string): Promise<Product | null>
   findManyByIds(ids: string[]): Promise<Product[]>
+  softDelete(id: string): Promise<void>
   updateToSold(id: string): Promise<void>
   findProductStockType(id: string): Promise<StockType | null>
   findAll(data: IProductFindInput): Promise<Product[]>

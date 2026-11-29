@@ -182,7 +182,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-12 | P2: Correção e remoção de produtos | Tasks | Pending |
 | STAB-13 | P2: Correção e remoção de produtos | Tasks | Pending |
 | STAB-14 | P2: Correção e remoção de produtos | Tasks | Pending |
-| STAB-15 | P2: Correção e remoção de produtos | Tasks | Pending |
+| STAB-15 | P2: Correção e remoção de produtos | Implementing | Implemented (T8) |
 | STAB-16 | P2: Correção e remoção de produtos | Tasks | Pending |
 | STAB-17 | P2: Correção e remoção de produtos | Tasks | Pending |
 | STAB-18 | P2: Correção e remoção de clientes | Tasks | Pending |
@@ -190,8 +190,8 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-20 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-21 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-22 | P2: Correção e remoção de clientes | Tasks | Pending |
-| STAB-23 | P3: Busca de produtos | Tasks | Pending |
-| STAB-24 | P3: Busca de produtos | Tasks | Pending |
+| STAB-23 | P3: Busca de produtos | Implementing | Implemented (T8) |
+| STAB-24 | P3: Busca de produtos | Implementing | Implemented (T8) |
 | STAB-25 | P1: Integridade da inserção em sacola | Implementing | Implemented (T15) |
 | STAB-26 | P1: Integridade da inserção em sacola | Implementing | Implemented (T15) |
 | STAB-27 | P1: Integridade da inserção em sacola | Implementing | Implemented (T15) |

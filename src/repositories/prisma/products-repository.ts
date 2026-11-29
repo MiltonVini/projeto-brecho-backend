@@ -67,10 +67,21 @@ export class PrismaProductRepository implements IProductRepository {
     })
   }
 
+  async softDelete(id: string) {
+    await prisma.product.update({
+      where: { id },
+      data: { deleted_at: new Date() },
+    })
+  }
+
   async findAll(data: IProductFindInput) {
     const products = await prisma.product.findMany({
       where: {
         is_sold: data.is_sold,
+        deleted_at: null,
+        description: data.search
+          ? { contains: data.search, mode: 'insensitive' }
+          : undefined,
       },
     })
     return products

@@ -65,4 +65,6 @@ Auditoria do código realizada em 2026-11-28, que originou o backlog de pendênc
 - Geração atômica de `sale_id`.
 - Unificação das bibliotecas de JWT (`@fastify/jwt` e `jsonwebtoken`).
 - `InsertProductsInBagUseCase`: `productInfo?.is_sold === false` deixa passar produto inexistente, porque `undefined === false` é falso. Encontrado em T7, fora do escopo dos critérios.
+- `getProducts` lê `is_sold` de `request.params` numa rota sem parâmetros, então o filtro nunca chega ao repositório. Encontrado em T8; não corrigido porque fazê-lo mudaria o comportamento da listagem sem critério que o cubra.
+- Vários controllers respondem 409 por `catch` genérico (`getProducts`, `getProductDetais`, `createProduct`). Com o error handler do T2 no lugar, o correto é tratar o erro de domínio e relançar o resto, como foi feito em `insertProductsInBag`.
 - `InsertProductsInBagUseCase` grava item a item: se o terceiro produto falhar, os dois primeiros já estão na sacola. Mesma classe de problema que a venda tinha antes do T5, e merece o mesmo tratamento transacional.
