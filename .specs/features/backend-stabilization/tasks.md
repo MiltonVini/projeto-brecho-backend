@@ -129,7 +129,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T3: Migração deleted_at em products e clients
+### T3: ⚠️ Migração deleted_at em products e clients
 
 **What**: Acrescentar a coluna opcional `deleted_at` aos modelos `Product` e `Clients` e gerar a migração.
 **Where**: `prisma/schema.prisma`
@@ -139,11 +139,11 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `deleted_at DateTime?` presente em `Product` e em `Clients`
-- [ ] Migração gerada com `npx prisma migrate dev --name add_deleted_at_to_products_and_clients`
-- [ ] `npx prisma generate` executado e os tipos refletem a coluna
-- [ ] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
-- [ ] Test count: 8 tests pass (no silent deletions)
+- [x] `deleted_at DateTime?` presente em `Product` e em `Clients`
+- [~] Migração **escrita à mão** em `prisma/migrations/20261129004900_add_deleted_at_to_products_and_clients/`; `migrate dev` não pôde rodar (Postgres em loop de restart, dados PG16 x imagem PG18)
+- [x] `npx prisma generate` executado e os tipos refletem a coluna
+- [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
+- [x] Test count: 8 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build

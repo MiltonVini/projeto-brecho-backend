@@ -20,6 +20,7 @@ export class InMemoryProductRepository implements IProductRepository {
       stock_type: data.stock_type,
       created_at: new Date(),
       updated_at: new Date(),
+      deleted_at: null,
       is_sold: false,
     }
 

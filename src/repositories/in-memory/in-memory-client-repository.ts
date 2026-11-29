@@ -11,6 +11,7 @@ export class InMemoryClientRepository implements IClientRepository {
       name: data.name,
       instagram_name: data.instagram_name ?? null,
       email: data.email,
+      deleted_at: null,
     }
 
     this.clients.push(client)
