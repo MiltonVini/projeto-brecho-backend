@@ -229,7 +229,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T7: Inserção em sacola falha explicitamente sem sacola ativa
+### T7: ✅ Inserção em sacola falha explicitamente sem sacola ativa
 
 **What**: Fazer `InsertProductsInBagUseCase` lançar erro de domínio quando o cliente não tem sacola ativa, em vez de ignorar em silêncio.
 **Where**: `src/use-cases/insert-products-bag.ts`
@@ -239,13 +239,14 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `ClientHasNoActiveBagError` criado em `src/use-cases/errors/client-has-no-active-bag-error.ts` com a mensagem "Client does not have an active bag."
-- [ ] O `if (clientActiveBag)` sem alternativa é substituído por lançamento do erro
-- [ ] `src/repositories/in-memory/in-memory-bag-products-repository.ts` criado para a spec
-- [ ] Spec `src/use-cases/test/insert-products-bag-use-case.spec.ts` criada cobrindo STAB-02 e STAB-03
-- [ ] `createBagController` passa a relançar erros não tratados, de modo que o 201 deixe de ser alcançável em falha
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 17 tests pass (no silent deletions)
+- [x] `ClientHasNoActiveBagError` criado em `src/use-cases/errors/client-has-no-active-bag-error.ts` com a mensagem "Client does not have an active bag."
+- [x] O `if (clientActiveBag)` sem alternativa é substituído por lançamento do erro
+- [x] `src/repositories/in-memory/in-memory-bag-products-repository.ts` criado para a spec
+- [x] Spec `src/use-cases/test/insert-products-bag-use-case.spec.ts` criada cobrindo STAB-02 e STAB-03
+- [x] `createBagController` passa a relançar erros não tratados, de modo que o 201 deixe de ser alcançável em falha
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 18 tests pass (plano previa 17; carrega o +1 do T6)
+- [x] `insertProductsInBag` deixa de responder 409 por `catch` genérico e passa a relançar o que não for erro de domínio
 
 **Tests**: unit
 **Gate**: quick

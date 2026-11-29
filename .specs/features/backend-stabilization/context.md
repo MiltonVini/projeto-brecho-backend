@@ -64,3 +64,5 @@ Auditoria do código realizada em 2026-11-28, que originou o backlog de pendênc
 - Chave estrangeira de `sales` para `bags` e `clients`.
 - Geração atômica de `sale_id`.
 - Unificação das bibliotecas de JWT (`@fastify/jwt` e `jsonwebtoken`).
+- `InsertProductsInBagUseCase`: `productInfo?.is_sold === false` deixa passar produto inexistente, porque `undefined === false` é falso. Encontrado em T7, fora do escopo dos critérios.
+- `InsertProductsInBagUseCase` grava item a item: se o terceiro produto falhar, os dois primeiros já estão na sacola. Mesma classe de problema que a venda tinha antes do T5, e merece o mesmo tratamento transacional.

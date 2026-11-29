@@ -2,6 +2,8 @@ import { PrismaBagProductsRepository } from '@/repositories/prisma/bag-products-
 import { PrismaBagRepository } from '@/repositories/prisma/bag-repository'
 import { PrismaProductRepository } from '@/repositories/prisma/products-repository'
 import { InsertProductsInBagUseCase } from '@/use-cases/insert-products-bag'
+import { ClientHasNoActiveBagError } from '@/use-cases/errors/client-has-no-active-bag-error'
+import { ProductNotSold } from '@/use-cases/errors/product-not-sold-error'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
@@ -31,10 +33,16 @@ export async function insertProductsInBag(
     })
 
     return reply.status(201).send()
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return reply.status(409).send({
-      message: error.message,
-    })
+  } catch (error) {
+    if (
+      error instanceof ClientHasNoActiveBagError ||
+      error instanceof ProductNotSold
+    ) {
+      return reply.status(409).send({
+        message: error.message,
+      })
+    }
+
+    throw error
   }
 }

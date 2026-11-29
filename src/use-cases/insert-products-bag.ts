@@ -2,6 +2,7 @@ import { IBagProductsRepository } from '@/repositories/i-bag-products'
 import { IBagRepository } from '@/repositories/i-bag-repository'
 import { IProductRepository } from '@/repositories/i-products-repository'
 import { ProductNotSold } from './errors/product-not-sold-error'
+import { ClientHasNoActiveBagError } from './errors/client-has-no-active-bag-error'
 
 export interface inserProductsInBagRequest {
   client_id: string
@@ -24,19 +25,21 @@ export class InsertProductsInBagUseCase {
       data.client_id,
     )
 
-    if (clientActiveBag) {
-      for (const product of data.product_list) {
-        const productInfo = await this.productRepository.findById(product)
+    if (!clientActiveBag) {
+      throw new ClientHasNoActiveBagError()
+    }
 
-        if (productInfo?.is_sold === false) {
-          throw new ProductNotSold()
-        }
+    for (const product of data.product_list) {
+      const productInfo = await this.productRepository.findById(product)
 
-        await this.bagProductsRepository.create({
-          bag_id: clientActiveBag?.id,
-          product_id: product,
-        })
+      if (productInfo?.is_sold === false) {
+        throw new ProductNotSold()
       }
+
+      await this.bagProductsRepository.create({
+        bag_id: clientActiveBag.id,
+        product_id: product,
+      })
     }
   }
 }
