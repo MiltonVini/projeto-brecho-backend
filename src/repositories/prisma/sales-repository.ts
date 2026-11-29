@@ -1,4 +1,8 @@
-import { ISalesCreateInput, ISalesRepository } from '../i-sales-repository'
+import {
+  ISaleEffect,
+  ISalesCreateInput,
+  ISalesRepository,
+} from '../i-sales-repository'
 import { prisma } from '@/lib/prisma'
 
 export class PrismaSalesRepository implements ISalesRepository {
@@ -16,6 +20,36 @@ export class PrismaSalesRepository implements ISalesRepository {
     })
 
     return sale
+  }
+
+  async insertTransaction(effect: ISaleEffect) {
+    const transaction_date = new Date()
+
+    await prisma.$transaction([
+      ...effect.rows.map((row) =>
+        prisma.sales.create({
+          data: {
+            sale_id: row.sale_id,
+            transaction_date,
+            client_id: row.client_id,
+            bag_id: row.bag_id,
+            product: {
+              connect: { id: row.product_id },
+            },
+          },
+        }),
+      ),
+      ...effect.updates.map((update) =>
+        prisma.product.update({
+          where: { id: update.id },
+          data: {
+            stock: update.stock,
+            is_sold: update.is_sold,
+            updated_at: transaction_date,
+          },
+        }),
+      ),
+    ])
   }
 
   async findSalesByBag(bagId: string) {
@@ -41,6 +75,15 @@ export class PrismaSalesRepository implements ISalesRepository {
     })
 
     return sales
+  }
+
+  async hasSalesForProduct(productId: string) {
+    const sale = await prisma.sales.findFirst({
+      where: { product_id: productId },
+      select: { id: true },
+    })
+
+    return sale !== null
   }
 
   async getLastSaleId() {

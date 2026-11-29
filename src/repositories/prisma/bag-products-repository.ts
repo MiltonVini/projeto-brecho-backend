@@ -23,4 +23,13 @@ export class PrismaBagProductsRepository implements IBagProductsRepository {
     })
     return bag
   }
+
+  async createMany(data: IBagProductCreateInput[]) {
+    await prisma.bagProducts.createMany({
+      data: data.map((bagProduct) => ({
+        bag_id: bagProduct.bag_id,
+        product_id: bagProduct.product_id,
+      })),
+    })
+  }
 }

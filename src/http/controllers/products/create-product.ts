@@ -12,7 +12,7 @@ export async function createProduct(
       description: z.string(),
       price: z.number(),
       cost: z.number(),
-      stock: z.number().optional(),
+      stock: z.number().int().nonnegative().optional(),
       stock_type: z.enum(['single', 'multiple']),
     })
     .refine(
