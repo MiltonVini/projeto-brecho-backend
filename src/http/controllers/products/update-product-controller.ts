@@ -3,6 +3,7 @@ import { PrismaSalesRepository } from '@/repositories/prisma/sales-repository'
 import { UpdateProductUseCase } from '@/use-cases/update-product-use-case'
 import { ProductNotFoundError } from '@/use-cases/errors/product-not-found-error'
 import { ProductAlreadySoldError } from '@/use-cases/errors/product-already-sold-error'
+import { InvalidStockError } from '@/use-cases/errors/invalid-stock-error'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { StockType } from '@prisma/client'
 import { z } from 'zod'
@@ -40,6 +41,10 @@ export async function updateProduct(
   } catch (error) {
     if (error instanceof ProductNotFoundError) {
       return reply.status(404).send({ message: error.message })
+    }
+
+    if (error instanceof InvalidStockError) {
+      return reply.status(400).send({ message: error.message })
     }
 
     if (error instanceof ProductAlreadySoldError) {

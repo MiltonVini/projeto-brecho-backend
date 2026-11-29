@@ -49,8 +49,10 @@ export class InMemoryBagRepository implements IBagRepository {
     let total_amount = 0
 
     for (const sale of salesForBag) {
+      // sem fallback: o total depende da juncao com products, como o
+      // SUM(p.price) do $queryRaw. Com fallback o teste de STAB-16 nao falharia
       const product = await this.productRepository?.findById(sale.product_id)
-      total_amount += product ? product.price.toNumber() : sale.price
+      total_amount += product ? product.price.toNumber() : 0
     }
 
     const bagOutput = {

@@ -22,6 +22,7 @@ export interface IProductRepository {
   findManyByIds(ids: string[]): Promise<Product[]>
   softDelete(id: string): Promise<void>
   updateToSold(id: string): Promise<void>
+  clearSold(id: string): Promise<void>
   findProductStockType(id: string): Promise<StockType | null>
   findAll(data: IProductFindInput): Promise<Product[]>
 }

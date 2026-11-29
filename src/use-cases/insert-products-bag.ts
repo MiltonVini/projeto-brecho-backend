@@ -4,6 +4,7 @@ import { IProductRepository } from '@/repositories/i-products-repository'
 import { ProductNotSold } from './errors/product-not-sold-error'
 import { ClientHasNoActiveBagError } from './errors/client-has-no-active-bag-error'
 import { ProductNotFoundError } from './errors/product-not-found-error'
+import { EmptyProductListError } from './errors/empty-product-list-error'
 
 export interface inserProductsInBagRequest {
   client_id: string
@@ -22,6 +23,10 @@ export class InsertProductsInBagUseCase {
   }
 
   async execute(data: inserProductsInBagRequest) {
+    if (data.product_list.length === 0) {
+      throw new EmptyProductListError()
+    }
+
     const clientActiveBag = await this.bagRepository.findActiveBagByClientId(
       data.client_id,
     )

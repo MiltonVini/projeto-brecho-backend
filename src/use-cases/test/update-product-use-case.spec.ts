@@ -6,6 +6,7 @@ import { InMemorySalesRepository } from '@/repositories/in-memory/in-memory-sale
 import { UpdateProductUseCase } from '../update-product-use-case'
 import { DeleteProductUseCase } from '../delete-product-use-case'
 import { ProductNotFoundError } from '../errors/product-not-found-error'
+import { InvalidStockError } from '../errors/invalid-stock-error'
 
 let productRepository: InMemoryProductRepository
 let salesRepository: InMemorySalesRepository
@@ -85,6 +86,10 @@ describe('UpdateProductUseCase', () => {
       ProductNotFoundError,
     )
 
+    await expect(() => deleteProduct.execute(missing)).rejects.toThrowError(
+      'Product not found',
+    )
+
     const deleted = await createProduct()
     await productRepository.softDelete(deleted.id)
 
@@ -95,5 +100,37 @@ describe('UpdateProductUseCase', () => {
     await expect(() =>
       deleteProduct.execute(deleted.id),
     ).rejects.toBeInstanceOf(ProductNotFoundError)
+  })
+
+  it('rejects a negative stock', async () => {
+    const product = await createProduct()
+
+    await expect(() =>
+      sut.execute({ id: product.id, stock: -5 }),
+    ).rejects.toBeInstanceOf(InvalidStockError)
+
+    const stored = await productRepository.findById(product.id)
+    expect(stored?.stock).toBe(1)
+  })
+
+  it('clears is_sold when a sold out multiple product is restocked', async () => {
+    const product = await productRepository.create({
+      description: 'Camiseta de confeccao propria',
+      price: 70,
+      cost: 20,
+      stock: 1,
+      stock_type: StockType.multiple,
+    })
+
+    productRepository.applySaleUpdate({
+      id: product.id,
+      stock: 0,
+      is_sold: true,
+    })
+
+    const updated = await sut.execute({ id: product.id, stock: 5 })
+
+    expect(updated.stock).toBe(5)
+    expect(updated.is_sold).toBe(false)
   })
 })

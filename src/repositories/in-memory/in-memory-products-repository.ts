@@ -57,6 +57,14 @@ export class InMemoryProductRepository implements IProductRepository {
     return this.products.find((p) => p.id === id) || null
   }
 
+  async clearSold(id: string) {
+    const index = this.products.findIndex((p) => p.id === id)
+
+    if (index >= 0) {
+      this.products[index].is_sold = false
+    }
+  }
+
   async findManyByIds(ids: string[]) {
     return this.products.filter(
       (p) => ids.includes(p.id) && p.deleted_at === null,

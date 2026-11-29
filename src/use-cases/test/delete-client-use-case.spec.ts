@@ -43,6 +43,10 @@ describe('DeleteClientUseCase', () => {
       ClientHasActiveBagError,
     )
 
+    await expect(() => sut.execute(client.id)).rejects.toThrowError(
+      'Cannot delete a client with an active bag.',
+    )
+
     const stored = await clientRepository.findById(client.id)
     expect(stored?.deleted_at).toBeNull()
   })

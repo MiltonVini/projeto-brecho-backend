@@ -54,6 +54,10 @@ describe('UpdateClientUseCase', () => {
       ClientNotFoundError,
     )
 
+    await expect(() => deleteClient.execute(missing)).rejects.toThrowError(
+      'Client not found',
+    )
+
     const removed = await createClient()
     await clientRepository.softDelete(removed.id)
 

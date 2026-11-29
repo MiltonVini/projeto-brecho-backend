@@ -7,6 +7,7 @@ import {
 import { ProductNotFoundError } from './errors/product-not-found-error'
 import { ProductAlreadySoldError } from './errors/product-already-sold-error'
 import { InsufficientStockError } from './errors/insufficient-stock-error'
+import { EmptyProductListError } from './errors/empty-product-list-error'
 
 interface SalesUseCaseRequest {
   product_list: string[]
@@ -24,6 +25,10 @@ export class InsertSalesUseCase {
   }
 
   async execute(data: SalesUseCaseRequest) {
+    if (data.product_list.length === 0) {
+      throw new EmptyProductListError()
+    }
+
     const products = await this.productRepository.findManyByIds(
       data.product_list,
     )

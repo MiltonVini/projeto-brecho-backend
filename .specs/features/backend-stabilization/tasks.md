@@ -85,6 +85,14 @@ Acrescentada durante a execução, a pedido do usuário. Depende apenas de T7 e 
 T7 → T15
 ```
 
+### Phase 6: Fechamento da verificação
+
+Passe único de correção dos achados do Verifier.
+
+```
+T15 → T16
+```
+
 ---
 
 ## Task Breakdown
@@ -465,6 +473,34 @@ T7 → T15
 
 ---
 
+### T16: ✅ Fechar os achados do Verifier
+
+**What**: Corrigir os 11 achados do Verifier num passe, com os cinco que exigem regra nova acrescentados à spec como STAB-28 a STAB-32.
+**Where**: `src/http/controllers/sales/insert-sales-controller.ts`
+**Depends on**: T15
+**Reuses**: Padrão de tradução de erro de domínio já aplicado em `insertProductsInBag`
+**Requirement**: STAB-28
+
+**Done when**:
+
+- [x] `insertSalesController` deixa de responder 400 com a chave `erro` para tudo: 404 para produto inexistente, 409 para produto vendido e estoque insuficiente, 400 para lista vazia, e relança o resto
+- [x] `product_list` recusa lista vazia no Zod e no use case, na venda e na inserção em sacola
+- [x] `GetProductDetailsUseCase` lança `ProductNotFoundError` para inexistente ou excluído, e o controller responde 404 no lugar de 409
+- [x] `UpdateProductUseCase` recusa `stock` negativo, mantendo o invariante de STAB-10 também fora do caminho da venda
+- [x] Repor estoque de peça `multiple` esgotada limpa `is_sold`, devolvendo a peça ao catálogo
+- [x] `getProducts` deixa de transformar qualquer falha em 409
+- [x] O dublê da sacola perde o fallback `sale.price`, que fazia o teste de STAB-16 não poder falhar
+- [x] Os testes de C2, C4, C9, C17, C20, C22 e C25 passam a asserir a mensagem que o critério fixa, não só a classe
+- [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
+- [x] Test count: 40 tests pass (no silent deletions)
+
+**Tests**: unit
+**Gate**: build
+
+**Commit**: `fix(api): fecha os achados da verificacao`
+
+---
+
 ## Checks
 
 **Run unit**: `npx vitest run --reporter=verbose`
@@ -546,6 +582,21 @@ Proof: run unit | ✓ InsertProductsInBagUseCase > creates no bag product when a
 **C27** - A inserção em sacola persiste todos os produtos numa única chamada (STAB-27, AC 1)
 Proof: run unit | ✓ InsertProductsInBagUseCase > persists every product in a single call
 
+**C28** - Venda com lista de produtos vazia é recusada sem chamar a persistência (STAB-28, AC 1)
+Proof: run unit | ✓ InsertSalesUseCase > rejects an empty product list
+
+**C29** - Inserção em sacola com lista vazia é recusada sem chamar a persistência (STAB-29, AC 1)
+Proof: run unit | ✓ InsertProductsInBagUseCase > rejects an empty product list
+
+**C30** - Repor estoque de peça multiple esgotada limpa is_sold (STAB-30, AC 1)
+Proof: run unit | ✓ UpdateProductUseCase > clears is_sold when a sold out multiple product is restocked
+
+**C31** - Atualização com estoque negativo é recusada (STAB-31, AC 1)
+Proof: run unit | ✓ UpdateProductUseCase > rejects a negative stock
+
+**C32** - Produto inexistente ou excluído solicitado por id é recusado (STAB-32, AC 1)
+Proof: run unit | ✓ GetProductDetailsUseCase > rejects a missing or deleted product
+
 **C23** - Busca por descrição ignora maiúsculas e minúsculas (STAB-23, AC 1)
 Proof: run unit | ✓ GetProductsUseCase > filters products by description ignoring case
 
@@ -567,13 +618,14 @@ The feature's live state, written as it happens - a compaction gives no warning.
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6
 
 Phase 1:  T1 ------→ T2 ------→ T3
 Phase 2:  T3 ------→ T4 ------→ T5 ------→ T6 ------→ T7
 Phase 3:  T7 ------→ T8 ------→ T9 ------→ T10 -----→ T11
 Phase 4:  T11 -----→ T12 -----→ T13 -----→ T14
 Phase 5:  T7 ------→ T15
+Phase 6:  T15 -----→ T16
 ```
 
 Execution is strictly sequential - there is no intra-phase parallelism.

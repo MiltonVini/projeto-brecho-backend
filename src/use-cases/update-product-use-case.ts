@@ -6,6 +6,7 @@ import { ISalesRepository } from '@/repositories/i-sales-repository'
 import { Product, StockType } from '@prisma/client'
 import { ProductNotFoundError } from './errors/product-not-found-error'
 import { ProductAlreadySoldError } from './errors/product-already-sold-error'
+import { InvalidStockError } from './errors/invalid-stock-error'
 
 interface UpdateProductUseCaseRequest {
   id: string
@@ -26,6 +27,10 @@ export class UpdateProductUseCase {
   }
 
   async execute(data: UpdateProductUseCaseRequest): Promise<Product> {
+    if (data.stock !== undefined && data.stock < 0) {
+      throw new InvalidStockError()
+    }
+
     const product = await this.productRepository.findById(data.id)
 
     if (!product || product.deleted_at) {
@@ -60,6 +65,19 @@ export class UpdateProductUseCase {
     }
 
     await this.productRepository.update(update)
+
+    // repor estoque de uma peca de estoque multiplo esgotada devolve ela ao
+    // catalogo; sem isso is_sold ficaria verdadeiro para sempre
+    const stockType = data.stock_type ?? product.stock_type
+    const restocked =
+      stockType === 'multiple' &&
+      product.is_sold &&
+      data.stock !== undefined &&
+      data.stock > 0
+
+    if (restocked) {
+      await this.productRepository.clearSold(data.id)
+    }
 
     const updated = await this.productRepository.findById(data.id)
 

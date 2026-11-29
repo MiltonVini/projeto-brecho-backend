@@ -44,6 +44,13 @@ export class PrismaProductRepository implements IProductRepository {
     return product
   }
 
+  async clearSold(id: string) {
+    await prisma.product.update({
+      where: { id },
+      data: { is_sold: false },
+    })
+  }
+
   async findManyByIds(ids: string[]) {
     const products = await prisma.product.findMany({
       where: {

@@ -5,6 +5,7 @@ import { InMemorySalesRepository } from '@/repositories/in-memory/in-memory-sale
 import { InsertSalesUseCase } from '../insert-sales-use-case'
 import { ProductAlreadySoldError } from '../errors/product-already-sold-error'
 import { InsufficientStockError } from '../errors/insufficient-stock-error'
+import { EmptyProductListError } from '../errors/empty-product-list-error'
 
 let productRepository: InMemoryProductRepository
 let salesRepository: InMemorySalesRepository
@@ -36,6 +37,10 @@ describe('InsertSalesUseCase', () => {
     await expect(() =>
       sut.execute({ product_list: [available.id, sold.id] }),
     ).rejects.toBeInstanceOf(ProductAlreadySoldError)
+
+    await expect(() =>
+      sut.execute({ product_list: [available.id, sold.id] }),
+    ).rejects.toThrowError('Product already sold.')
   })
 
   it('persists no sale row when a product is already sold', async () => {
@@ -112,6 +117,10 @@ describe('InsertSalesUseCase', () => {
       sut.execute({ product_list: [product.id] }),
     ).rejects.toBeInstanceOf(InsufficientStockError)
 
+    await expect(() =>
+      sut.execute({ product_list: [product.id] }),
+    ).rejects.toThrowError('Insufficient stock.')
+
     expect(salesRepository.sales).toHaveLength(0)
   })
 
@@ -124,6 +133,19 @@ describe('InsertSalesUseCase', () => {
 
     const stored = await productRepository.findById(product.id)
     expect(stored?.stock).toBe(2)
+    expect(salesRepository.sales).toHaveLength(0)
+  })
+
+  it('rejects an empty product list', async () => {
+    await expect(() =>
+      sut.execute({ product_list: [] }),
+    ).rejects.toBeInstanceOf(EmptyProductListError)
+
+    await expect(() => sut.execute({ product_list: [] })).rejects.toThrowError(
+      'Product list cannot be empty.',
+    )
+
+    expect(salesRepository.insertTransactionCalls).toBe(0)
     expect(salesRepository.sales).toHaveLength(0)
   })
 })

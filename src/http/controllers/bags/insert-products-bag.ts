@@ -5,6 +5,7 @@ import { InsertProductsInBagUseCase } from '@/use-cases/insert-products-bag'
 import { ClientHasNoActiveBagError } from '@/use-cases/errors/client-has-no-active-bag-error'
 import { ProductNotSold } from '@/use-cases/errors/product-not-sold-error'
 import { ProductNotFoundError } from '@/use-cases/errors/product-not-found-error'
+import { EmptyProductListError } from '@/use-cases/errors/empty-product-list-error'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
@@ -14,7 +15,7 @@ export async function insertProductsInBag(
 ) {
   const insertProductsBagBodySchema = z.object({
     client_id: z.string(),
-    product_list: z.array(z.string()),
+    product_list: z.array(z.string()).min(1),
   })
 
   const data = insertProductsBagBodySchema.parse(request.body)
@@ -35,6 +36,10 @@ export async function insertProductsInBag(
 
     return reply.status(201).send()
   } catch (error) {
+    if (error instanceof EmptyProductListError) {
+      return reply.status(400).send({ message: error.message })
+    }
+
     if (error instanceof ProductNotFoundError) {
       return reply.status(404).send({
         message: error.message,

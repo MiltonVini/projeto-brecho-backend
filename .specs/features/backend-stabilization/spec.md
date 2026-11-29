@@ -139,6 +139,24 @@ Toda ambiguidade está resolvida ou registrada aqui.
 
 ---
 
+### P1: Lacunas apontadas pela verificação ⭐ MVP
+
+**User Story**: Como dona do brechó, quero que o sistema recuse operação vazia, devolva o status certo e me deixe repor estoque de uma peça esgotada.
+
+**Why P1**: Lacunas encontradas pelo Verifier independente em 2026-11-28, sobre regras que os critérios aprovados deixaram sem cobertura.
+
+**Acceptance Criteria**:
+
+1. **STAB-28** — IF a lista de produtos de uma venda está vazia THEN o sistema SHALL recusar a venda sem chamar a persistência.
+2. **STAB-29** — IF a lista de produtos de uma inserção em sacola está vazia THEN o sistema SHALL recusar a inserção sem chamar a persistência.
+3. **STAB-30** — WHEN a atualização define `stock` maior que 0 em um produto `multiple` marcado como vendido THEN o sistema SHALL marcar `is_sold` como falso.
+4. **STAB-31** — IF a atualização de produto recebe `stock` negativo THEN o sistema SHALL recusar a atualização.
+5. **STAB-32** — IF um produto solicitado por id não existe ou possui `deleted_at` preenchido THEN o sistema SHALL lançar `ProductNotFoundError`.
+
+**Independent Test**: Tentar uma venda vazia, repor estoque de uma peça esgotada e vendê-la de novo, e buscar por id uma peça excluída.
+
+---
+
 ### P3: Busca de produtos por descrição
 
 **User Story**: Como dona do brechó, quero procurar uma peça pela descrição, para achá-la rápido ao montar uma sacola.
@@ -198,7 +216,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 
 **ID format:** `STAB-[NUMBER]`
 
-**Coverage:** 27 total, 0 mapeados para tasks, 24 não mapeados (a fase Tasks resolve).
+**Coverage:** 32 total, 0 mapeados para tasks, 24 não mapeados (a fase Tasks resolve).
 
 ---
 

@@ -8,6 +8,7 @@ import { InsertProductsInBagUseCase } from '../insert-products-bag'
 import { ClientHasNoActiveBagError } from '../errors/client-has-no-active-bag-error'
 import { ProductNotFoundError } from '../errors/product-not-found-error'
 import { ProductNotSold } from '../errors/product-not-sold-error'
+import { EmptyProductListError } from '../errors/empty-product-list-error'
 
 let bagRepository: InMemoryBagRepository
 let bagProductsRepository: InMemoryBagProductsRepository
@@ -63,6 +64,10 @@ describe('InsertProductsInBagUseCase', () => {
     await expect(() =>
       sut.execute({ client_id: randomUUID(), product_list: [product.id] }),
     ).rejects.toBeInstanceOf(ClientHasNoActiveBagError)
+
+    await expect(() =>
+      sut.execute({ client_id: randomUUID(), product_list: [product.id] }),
+    ).rejects.toThrowError('Client does not have an active bag.')
   })
 
   it('creates no bag product when the client has no active bag', async () => {
@@ -94,6 +99,10 @@ describe('InsertProductsInBagUseCase', () => {
     await expect(() =>
       sut.execute({ client_id, product_list: [product.id, randomUUID()] }),
     ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    await expect(() =>
+      sut.execute({ client_id, product_list: [product.id, randomUUID()] }),
+    ).rejects.toThrowError('Product not found')
 
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
   })
@@ -128,5 +137,17 @@ describe('InsertProductsInBagUseCase', () => {
     expect(
       bagProductsRepository.bagProducts.every((bp) => bp.bag_id === bag.id),
     ).toBe(true)
+  })
+
+  it('rejects an empty product list', async () => {
+    const client_id = randomUUID()
+    await bagRepository.create({ client_id })
+
+    await expect(() =>
+      sut.execute({ client_id, product_list: [] }),
+    ).rejects.toBeInstanceOf(EmptyProductListError)
+
+    expect(bagProductsRepository.createManyCalls).toBe(0)
+    expect(bagProductsRepository.bagProducts).toHaveLength(0)
   })
 })
