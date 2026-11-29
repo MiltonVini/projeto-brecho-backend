@@ -1,5 +1,10 @@
 import { IProductRepository } from '@/repositories/i-products-repository'
-import { ISalesRepository } from '@/repositories/i-sales-repository'
+import {
+  ISaleEffect,
+  ISalesRepository,
+} from '@/repositories/i-sales-repository'
+import { ProductNotFoundError } from './errors/product-not-found-error'
+import { ProductAlreadySoldError } from './errors/product-already-sold-error'
 
 interface SalesUseCaseRequest {
   product_list: string[]
@@ -17,31 +22,54 @@ export class InsertSalesUseCase {
   }
 
   async execute(data: SalesUseCaseRequest) {
-    // Nesta parte estou montando uma lógica autoincremental para que cada linha de uma mesma transação tenha o mesmo sale_id
+    const products = await this.productRepository.findManyByIds(
+      data.product_list,
+    )
+
+    const productsById = new Map(
+      products.map((product) => [product.id, product]),
+    )
+
+    // Cada linha de uma mesma transacao compartilha o sale_id
     const lastSaleId = await this.salesRepository.getLastSaleId()
-    const newLastSaleId = lastSaleId ? lastSaleId + 1n : 1n
+    const sale_id = lastSaleId ? lastSaleId + 1n : 1n
 
-    // Cada produto de uma transação é registrado na tabela de Sales
-    for (const product of data.product_list) {
-      // TODO: Aqui deve se fazer uma validação se aquele produto já consta como vendido
+    const effect: ISaleEffect = { rows: [], updates: [] }
 
-      await this.salesRepository.insert({
-        sale_id: newLastSaleId,
-        product_id: product,
+    // estado de trabalho: a mesma peca listada duas vezes precisa enxergar o
+    // efeito da ocorrencia anterior, que ainda nao foi gravado
+    const soldInThisSale = new Set<string>()
+
+    // a lista inteira e validada antes da primeira escrita
+    for (const product_id of data.product_list) {
+      const product = productsById.get(product_id)
+
+      if (!product) {
+        throw new ProductNotFoundError()
+      }
+
+      if (product.is_sold || soldInThisSale.has(product_id)) {
+        throw new ProductAlreadySoldError()
+      }
+
+      effect.rows.push({
+        sale_id,
+        product_id,
         client_id: data.client_id,
         bag_id: data.bag_id,
       })
 
-      const productStockType =
-        await this.productRepository.findProductStockType(product)
-
-      const isSingleStock = productStockType === 'single'
-
-      // Produtos de estoque tipo único inseridos em vendas devem ser marcados como vendidos
-      if (isSingleStock) {
-        await this.productRepository.updateToSold(product)
+      // Produtos de estoque unico sao marcados como vendidos
+      if (product.stock_type === 'single') {
+        soldInThisSale.add(product_id)
+        effect.updates.push({
+          id: product.id,
+          stock: product.stock,
+          is_sold: true,
+        })
       }
-      // TODO: Fazer uma dedução de estoque para produtos com estoque multiplo
     }
+
+    await this.salesRepository.insertTransaction(effect)
   }
 }

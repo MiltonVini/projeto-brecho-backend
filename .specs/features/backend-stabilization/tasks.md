@@ -177,7 +177,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T5: Reescrever InsertSalesUseCase com validação prévia
+### T5: ✅ Reescrever InsertSalesUseCase com validação prévia
 
 **What**: Validar toda a lista de produtos antes de qualquer escrita e persistir por uma única chamada transacional.
 **Where**: `src/use-cases/insert-sales-use-case.ts`
@@ -187,14 +187,14 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `ProductAlreadySoldError` criado em `src/use-cases/errors/product-already-sold-error.ts` com a mensagem "Product already sold."
-- [ ] `src/repositories/in-memory/in-memory-sales-repository.ts` criado implementando a interface inteira, com `insertTransaction` aplicando o efeito de uma vez e contando as chamadas
+- [x] `ProductAlreadySoldError` criado em `src/use-cases/errors/product-already-sold-error.ts` com a mensagem "Product already sold."
+- [x] `src/repositories/in-memory/in-memory-sales-repository.ts` criado implementando a interface inteira, com `insertTransaction` aplicando o efeito de uma vez e contando as chamadas
 - [x] `findManyByIds` implementado no repositório in-memory de produtos (antecipado em T4)
-- [ ] O use case lê os produtos uma única vez e lança `ProductNotFoundError` ou `ProductAlreadySoldError` antes de qualquer escrita
-- [ ] A persistência acontece em uma única chamada a `insertTransaction`
-- [ ] Spec `src/use-cases/test/insert-sales-use-case.spec.ts` criada cobrindo STAB-04, STAB-05 e STAB-06
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 11 tests pass (no silent deletions)
+- [x] O use case lê os produtos uma única vez e lança `ProductNotFoundError` ou `ProductAlreadySoldError` antes de qualquer escrita
+- [x] A persistência acontece em uma única chamada a `insertTransaction`
+- [x] Spec `src/use-cases/test/insert-sales-use-case.spec.ts` criada cobrindo STAB-04, STAB-05 e STAB-06
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 11 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick

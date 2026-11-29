@@ -154,9 +154,9 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-01 | P1: Escrita confiável | Implementing | Implemented (T2) |
 | STAB-02 | P1: Escrita confiável | Tasks | Pending |
 | STAB-03 | P1: Escrita confiável | Tasks | Pending |
-| STAB-04 | P1: Escrita confiável | Tasks | Pending |
-| STAB-05 | P1: Escrita confiável | Tasks | Pending |
-| STAB-06 | P1: Escrita confiável | Tasks | Pending |
+| STAB-04 | P1: Escrita confiável | Implementing | Implemented (T5) |
+| STAB-05 | P1: Escrita confiável | Implementing | Implemented (T5) |
+| STAB-06 | P1: Escrita confiável | Implementing | Implemented (T5) |
 | STAB-07 | P1: Baixa de estoque | Tasks | Pending |
 | STAB-08 | P1: Baixa de estoque | Tasks | Pending |
 | STAB-09 | P1: Baixa de estoque | Tasks | Pending |

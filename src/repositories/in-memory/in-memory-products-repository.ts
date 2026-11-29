@@ -5,6 +5,7 @@ import {
   ProductUpdateInput,
 } from '../i-products-repository'
 import { Prisma, Product } from '@prisma/client'
+import { IProductSaleUpdate } from '../i-sales-repository'
 import { Decimal } from '@prisma/client/runtime/library'
 
 export class InMemoryProductRepository implements IProductRepository {
@@ -61,6 +62,19 @@ export class InMemoryProductRepository implements IProductRepository {
     const index = this.products.findIndex((p) => p.id === id)
     if (index >= 0) {
       this.products[index].is_sold = true
+    }
+  }
+
+  // espelha o efeito que o repositorio Prisma aplica dentro da transacao
+  applySaleUpdate(update: IProductSaleUpdate) {
+    const index = this.products.findIndex((p) => p.id === update.id)
+
+    if (index >= 0) {
+      this.products[index] = {
+        ...this.products[index],
+        stock: update.stock,
+        is_sold: update.is_sold,
+      }
     }
   }
 
