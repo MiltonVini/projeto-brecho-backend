@@ -342,7 +342,7 @@ T7 → T15
 
 ---
 
-### T11: Rotas de atualização e exclusão de produto
+### T11: ✅ Rotas de atualização e exclusão de produto
 
 **What**: Expor `PUT /products/:id` e `DELETE /products/:id` com validação Zod e tradução dos erros de domínio.
 **Where**: `src/http/controllers/products/routes.ts`
@@ -352,12 +352,12 @@ T7 → T15
 
 **Done when**:
 
-- [ ] Controllers criados em `src/http/controllers/products/` para atualizar e excluir
-- [ ] `ProductAlreadySoldError` traduz para 409, `ProductNotFoundError` para 404
-- [ ] Exclusão responde 204 sem corpo; atualização responde 200 com o produto
-- [ ] `stock` negativo é recusado pelo schema Zod com 400
-- [ ] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
-- [ ] Test count: 26 tests pass (no silent deletions)
+- [x] Controllers criados em `src/http/controllers/products/` para atualizar e excluir
+- [x] `ProductAlreadySoldError` traduz para 409, `ProductNotFoundError` para 404
+- [x] Exclusão responde 204 sem corpo; atualização responde 200 com o produto
+- [x] `stock` negativo é recusado pelo schema Zod com 400
+- [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
+- [x] Test count: 30 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build
