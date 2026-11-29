@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/backend-stabilization/design.md`
-**Status**: Approved
+**Status**: In Progress
 **Approved**: 2026-11-28 - user: "Pode iniciar! Execução inline"
 **Build**: `npm run build; npx eslint src --ext .ts`
 **Run unit**: `npx vitest run --reporter=verbose`
@@ -416,7 +416,7 @@ T7 → T15
 
 ---
 
-### T14: Rotas de atualização e exclusão de cliente
+### T14: ✅ Rotas de atualização e exclusão de cliente
 
 **What**: Expor `PUT /clients/:id` e `DELETE /clients/:id` com validação Zod e tradução dos erros de domínio.
 **Where**: `src/http/controllers/clients/routes.ts`
@@ -426,11 +426,11 @@ T7 → T15
 
 **Done when**:
 
-- [ ] Controllers criados em `src/http/controllers/clients/` para atualizar e excluir
-- [ ] `ClientHasActiveBagError` traduz para 409, `ClientNotFoundError` para 404
-- [ ] Exclusão responde 204 sem corpo; atualização responde 200 com o cliente
-- [ ] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
-- [ ] Test count: 31 tests pass (no silent deletions)
+- [x] Controllers criados em `src/http/controllers/clients/` para atualizar e excluir
+- [x] `ClientHasActiveBagError` traduz para 409, `ClientNotFoundError` para 404
+- [x] Exclusão responde 204 sem corpo; atualização responde 200 com o cliente
+- [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
+- [x] Test count: 35 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build
