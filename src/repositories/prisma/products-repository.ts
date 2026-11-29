@@ -35,6 +35,17 @@ export class PrismaProductRepository implements IProductRepository {
     return product
   }
 
+  async findManyByIds(ids: string[]) {
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: ids },
+        deleted_at: null,
+      },
+    })
+
+    return products
+  }
+
   async findProductStockType(id: string) {
     const product = await prisma.product.findFirst({
       where: {

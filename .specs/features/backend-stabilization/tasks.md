@@ -152,7 +152,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T4: Contratos de leitura em lote e de venda transacional
+### T4: ✅ Contratos de leitura em lote e de venda transacional
 
 **What**: Declarar `findManyByIds` e `ISaleEffect`/`insertTransaction` nas interfaces e implementá-los no Prisma.
 **Where**: `src/repositories/prisma/sales-repository.ts`
@@ -162,12 +162,13 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `findManyByIds(ids: string[]): Promise<Product[]>` na interface de produtos e no repositório Prisma, ignorando `deleted_at` preenchido
-- [ ] `ISaleEffect` com `rows` e `updates` declarado em `src/repositories/i-sales-repository.ts`
-- [ ] `insertTransaction(effect: ISaleEffect): Promise<void>` na interface de vendas
-- [ ] Implementação Prisma envolve as linhas de venda e as atualizações de produto num único `prisma.$transaction`
-- [ ] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
-- [ ] Test count: 8 tests pass (no silent deletions)
+- [x] `findManyByIds(ids: string[]): Promise<Product[]>` na interface de produtos e no repositório Prisma, ignorando `deleted_at` preenchido
+- [x] `ISaleEffect` com `rows` e `updates` declarado em `src/repositories/i-sales-repository.ts`
+- [x] `insertTransaction(effect: ISaleEffect): Promise<void>` na interface de vendas
+- [x] Implementação Prisma envolve as linhas de venda e as atualizações de produto num único `prisma.$transaction`
+- [x] `findManyByIds` também implementado no repositório in-memory de produtos (merge backward: sem isso o `implements` quebra e o gate do T4 fica vermelho)
+- [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
+- [x] Test count: 8 tests pass (no silent deletions)
 
 **Tests**: none
 **Gate**: build
@@ -188,7 +189,7 @@ T11 → T12 → T13 → T14
 
 - [ ] `ProductAlreadySoldError` criado em `src/use-cases/errors/product-already-sold-error.ts` com a mensagem "Product already sold."
 - [ ] `src/repositories/in-memory/in-memory-sales-repository.ts` criado implementando a interface inteira, com `insertTransaction` aplicando o efeito de uma vez e contando as chamadas
-- [ ] `findManyByIds` implementado no repositório in-memory de produtos
+- [x] `findManyByIds` implementado no repositório in-memory de produtos (antecipado em T4)
 - [ ] O use case lê os produtos uma única vez e lança `ProductNotFoundError` ou `ProductAlreadySoldError` antes de qualquer escrita
 - [ ] A persistência acontece em uma única chamada a `insertTransaction`
 - [ ] Spec `src/use-cases/test/insert-sales-use-case.spec.ts` criada cobrindo STAB-04, STAB-05 e STAB-06

@@ -24,8 +24,27 @@ interface ISalesOutput {
   product: IProductOutput
 }
 
+export interface ISaleRow {
+  sale_id: bigint
+  product_id: string
+  client_id?: string | null
+  bag_id?: string | null
+}
+
+export interface IProductSaleUpdate {
+  id: string
+  stock: number | null
+  is_sold: boolean
+}
+
+export interface ISaleEffect {
+  rows: ISaleRow[]
+  updates: IProductSaleUpdate[]
+}
+
 export interface ISalesRepository {
   insert(data: ISalesCreateInput): Promise<Sales>
+  insertTransaction(effect: ISaleEffect): Promise<void>
   getLastSaleId(): Promise<bigint | null>
   findSalesByBag(bagId: string): Promise<ISalesOutput[] | null>
 }
