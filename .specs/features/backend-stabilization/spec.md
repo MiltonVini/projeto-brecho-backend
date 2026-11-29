@@ -151,7 +151,7 @@ Toda ambiguidade está resolvida ou registrada aqui.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| STAB-01 | P1: Escrita confiável | Tasks | Pending |
+| STAB-01 | P1: Escrita confiável | Implementing | Implemented (T2) |
 | STAB-02 | P1: Escrita confiável | Tasks | Pending |
 | STAB-03 | P1: Escrita confiável | Tasks | Pending |
 | STAB-04 | P1: Escrita confiável | Tasks | Pending |

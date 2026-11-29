@@ -105,7 +105,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T2: Extrair e corrigir o error handler global
+### T2: ✅ Extrair e corrigir o error handler global
 
 **What**: Mover o error handler de `app.ts` para módulo próprio e fazer com que responda HTTP 500 quando o erro não é `ZodError`.
 **Where**: `src/http/error-handler.ts`
@@ -115,12 +115,12 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `errorHandler` exportado de `src/http/error-handler.ts` e registrado em `src/app.ts`
-- [ ] `ZodError` continua respondendo 400 com `{ message: 'Validation error.', issues }`
-- [ ] Erro não previsto responde 500 com `{ message: 'Internal server error.' }`
-- [ ] Spec `src/http/test/error-handler.spec.ts` criada, usando `app.inject()` contra uma rota de teste que lança, sem tocar o banco
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 8 tests pass (no silent deletions)
+- [x] `errorHandler` exportado de `src/http/error-handler.ts` e registrado em `src/app.ts`
+- [x] `ZodError` continua respondendo 400 com `{ message: 'Validation error.', issues }`
+- [x] Erro não previsto responde 500 com `{ message: 'Internal server error.' }`
+- [x] Spec `src/http/test/error-handler.spec.ts` criada, usando `app.inject()` contra uma rota de teste que lança, sem tocar o banco
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 8 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
