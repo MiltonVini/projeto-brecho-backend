@@ -1,8 +1,8 @@
 version: '4.0'
 
 services:
-  api-brecho:
-    image: bitnami/postgresql
+  dbbrecho:
+    image: bitnamilegacy/postgresql:16
     container_name: databasebrecho
     restart: always
     environment:
@@ -19,8 +19,6 @@ services:
   app:
     build: .
     container_name: brecho-app
-    depends_on:
-      - api-brecho
     ports:
       - "3333:3333"
     environment:
