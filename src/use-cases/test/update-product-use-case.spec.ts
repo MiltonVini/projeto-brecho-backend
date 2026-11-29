@@ -4,11 +4,13 @@ import { StockType } from '@prisma/client'
 import { InMemoryProductRepository } from '@/repositories/in-memory/in-memory-products-repository'
 import { InMemorySalesRepository } from '@/repositories/in-memory/in-memory-sales-repository'
 import { UpdateProductUseCase } from '../update-product-use-case'
+import { DeleteProductUseCase } from '../delete-product-use-case'
 import { ProductNotFoundError } from '../errors/product-not-found-error'
 
 let productRepository: InMemoryProductRepository
 let salesRepository: InMemorySalesRepository
 let sut: UpdateProductUseCase
+let deleteProduct: DeleteProductUseCase
 
 async function createProduct() {
   return productRepository.create({
@@ -25,6 +27,7 @@ describe('UpdateProductUseCase', () => {
     productRepository = new InMemoryProductRepository()
     salesRepository = new InMemorySalesRepository(productRepository)
     sut = new UpdateProductUseCase(productRepository, salesRepository)
+    deleteProduct = new DeleteProductUseCase(productRepository)
   })
 
   it('updates every field of a product without sales', async () => {
@@ -72,15 +75,25 @@ describe('UpdateProductUseCase', () => {
   })
 
   it('rejects update and delete of a missing product', async () => {
+    const missing = randomUUID()
+
     await expect(() =>
-      sut.execute({ id: randomUUID(), description: 'inexistente' }),
+      sut.execute({ id: missing, description: 'inexistente' }),
     ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    await expect(() => deleteProduct.execute(missing)).rejects.toBeInstanceOf(
+      ProductNotFoundError,
+    )
 
     const deleted = await createProduct()
     await productRepository.softDelete(deleted.id)
 
     await expect(() =>
       sut.execute({ id: deleted.id, description: 'excluido' }),
+    ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    await expect(() =>
+      deleteProduct.execute(deleted.id),
     ).rejects.toBeInstanceOf(ProductNotFoundError)
   })
 })

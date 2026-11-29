@@ -5,11 +5,17 @@ import {
   IBagRepository,
 } from '../i-bag-repository'
 import { randomUUID } from 'crypto'
+import { InMemoryProductRepository } from './in-memory-products-repository'
 
 export class InMemoryBagRepository implements IBagRepository {
   private bags: Bags[] = []
   private sales: { bag_id: string; product_id: string; price: number }[] = []
   private products: { id: string; price: number }[] = []
+  private productRepository?: InMemoryProductRepository
+
+  constructor(productRepository?: InMemoryProductRepository) {
+    this.productRepository = productRepository
+  }
 
   async create(data: IBagCreateInput): Promise<Bags> {
     const bag: Bags = {
@@ -37,7 +43,15 @@ export class InMemoryBagRepository implements IBagRepository {
     if (!bag) return null
 
     const salesForBag = this.sales.filter((s) => s.bag_id === bag.id)
-    const total_amount = salesForBag.reduce((acc, s) => acc + s.price, 0)
+
+    // o total vem do preco do produto, como na juncao do $queryRaw;
+    // produto excluido logicamente continua compondo o total
+    let total_amount = 0
+
+    for (const sale of salesForBag) {
+      const product = await this.productRepository?.findById(sale.product_id)
+      total_amount += product ? product.price.toNumber() : sale.price
+    }
 
     const bagOutput = {
       id: bag.id,

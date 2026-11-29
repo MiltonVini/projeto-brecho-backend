@@ -181,10 +181,10 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-11 | P2: Correção e remoção de produtos | Implementing | Implemented (T9) |
 | STAB-12 | P2: Correção e remoção de produtos | Implementing | Implemented (T9) |
 | STAB-13 | P2: Correção e remoção de produtos | Implementing | Implemented (T9) |
-| STAB-14 | P2: Correção e remoção de produtos | Tasks | Pending |
+| STAB-14 | P2: Correção e remoção de produtos | Implementing | Implemented (T10) |
 | STAB-15 | P2: Correção e remoção de produtos | Implementing | Implemented (T8) |
-| STAB-16 | P2: Correção e remoção de produtos | Tasks | Pending |
-| STAB-17 | P2: Correção e remoção de produtos | Tasks | Pending |
+| STAB-16 | P2: Correção e remoção de produtos | Implementing | Implemented (T10) |
+| STAB-17 | P2: Correção e remoção de produtos | Implementing | Implemented (T10) |
 | STAB-18 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-19 | P2: Correção e remoção de clientes | Tasks | Pending |
 | STAB-20 | P2: Correção e remoção de clientes | Tasks | Pending |

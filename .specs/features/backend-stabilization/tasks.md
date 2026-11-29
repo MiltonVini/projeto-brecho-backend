@@ -308,7 +308,7 @@ T7 → T15
 - [x] Test count: 28 tests pass (plano previa 24, antes do T15 e do teste extra do T6)
 - [x] `hasSalesForProduct` acrescentado ao repositório de vendas: `is_sold` não basta, porque produto `multiple` com estoque restante tem `is_sold` falso mesmo já tendo vendido
 - [x] `ProductAlreadySoldError` passa a aceitar mensagem, porque STAB-04 e STAB-12 usam a mesma classe com textos distintos
-- [~] O teste de STAB-17 cobre só o update neste commit; a metade do delete entra em T10
+- [x] O teste de STAB-17 passou a cobrir update e delete em T10
 
 **Tests**: unit
 **Gate**: quick
@@ -317,7 +317,7 @@ T7 → T15
 
 ---
 
-### T10: Use case de exclusão lógica de produto
+### T10: ✅ Use case de exclusão lógica de produto
 
 **What**: Criar o use case que preenche `deleted_at` sem alterar o histórico de sacolas.
 **Where**: `src/use-cases/delete-product-use-case.ts`
@@ -328,11 +328,12 @@ T7 → T15
 **Done when**:
 
 - [x] `softDelete(id: string)` acrescentado à interface de produtos e às duas implementações (antecipado em T8)
-- [ ] Exclusão preenche `deleted_at` com a data corrente
-- [ ] Produto inexistente ou já excluído lança `ProductNotFoundError`
-- [ ] Spec `src/use-cases/test/delete-product-use-case.spec.ts` criada cobrindo STAB-14 e STAB-16, com o total da sacola verificado antes e depois
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 26 tests pass (no silent deletions)
+- [x] Exclusão preenche `deleted_at` com a data corrente
+- [x] Produto inexistente ou já excluído lança `ProductNotFoundError`
+- [x] Spec `src/use-cases/test/delete-product-use-case.spec.ts` criada cobrindo STAB-14 e STAB-16, com o total da sacola verificado antes e depois
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 30 tests pass (plano previa 26, antes do T15 e do teste extra do T6)
+- [x] `InMemoryBagRepository` passa a somar o total pelo preço do produto, espelhando a junção do `$queryRaw`; antes somava preços que ele mesmo guardava e o teste de STAB-16 passaria trivialmente
 
 **Tests**: unit
 **Gate**: quick
