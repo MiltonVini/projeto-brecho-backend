@@ -1,6 +1,9 @@
 import { Prisma } from '@prisma/client'
-import { IProductRepository, IProductFindInput } from '../i-products-repository'
-import { ProductUpdateInput } from '../i-users-repository'
+import {
+  IProductRepository,
+  IProductFindInput,
+  ProductUpdateInput,
+} from '../i-products-repository'
 import { prisma } from '@/lib/prisma'
 
 export class PrismaProductRepository implements IProductRepository {

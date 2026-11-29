@@ -81,7 +81,7 @@ T11 → T12 → T13 → T14
 
 ## Task Breakdown
 
-### T1: Corrigir InMemoryProductRepository e realocar ProductUpdateInput
+### T1: ✅ Corrigir InMemoryProductRepository e realocar ProductUpdateInput
 
 **What**: Corrigir os 10 erros de tipo do repositório in-memory de produtos e mover `ProductUpdateInput` para a interface de produtos.
 **Where**: `src/repositories/in-memory/in-memory-products-repository.ts`
@@ -91,12 +91,12 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `update()` usa `findIndex()` e compara índice numérico, deixando de comparar objeto com `>= 0`
-- [ ] `create()` monta um `Product` completo, com `updated_at` e `Decimal` corretos
-- [ ] `ProductUpdateInput` passa a ser declarado em `src/repositories/i-products-repository.ts` e os importadores são ajustados
-- [ ] `npx tsc --noEmit` sai com 0 erros no projeto inteiro
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 6 tests pass (no silent deletions)
+- [x] `update()` usa `findIndex()` e compara índice numérico, deixando de comparar objeto com `>= 0`
+- [x] `create()` monta um `Product` completo, com `updated_at` e `Decimal` corretos
+- [x] `ProductUpdateInput` passa a ser declarado em `src/repositories/i-products-repository.ts` e os importadores são ajustados
+- [x] `npx tsc --noEmit` sai com 0 erros no projeto inteiro
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 6 tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick

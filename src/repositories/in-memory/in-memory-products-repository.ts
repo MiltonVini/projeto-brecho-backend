@@ -1,7 +1,11 @@
 import { randomUUID } from 'crypto'
-import { IProductRepository, IProductFindInput } from '../i-products-repository'
-import { ProductUpdateInput } from '../i-users-repository'
+import {
+  IProductRepository,
+  IProductFindInput,
+  ProductUpdateInput,
+} from '../i-products-repository'
 import { Prisma, Product } from '@prisma/client'
+import { Decimal } from '@prisma/client/runtime/library'
 
 export class InMemoryProductRepository implements IProductRepository {
   private products: Product[] = []
@@ -10,11 +14,12 @@ export class InMemoryProductRepository implements IProductRepository {
     const product: Product = {
       id: randomUUID(),
       description: data.description,
-      price: data.price,
-      cost: data.cost,
-      stock: data.stock,
+      price: new Decimal(data.price.toString()),
+      cost: new Decimal(data.cost.toString()),
+      stock: data.stock ?? null,
       stock_type: data.stock_type,
       created_at: new Date(),
+      updated_at: new Date(),
       is_sold: false,
     }
 
@@ -23,11 +28,15 @@ export class InMemoryProductRepository implements IProductRepository {
   }
 
   async update(data: ProductUpdateInput) {
-    const index = this.products.find((p) => p.id === data.id)
+    const index = this.products.findIndex((p) => p.id === data.id)
+
     if (index >= 0) {
       this.products[index] = {
         ...this.products[index],
-        ...data,
+        description: data.description,
+        price: new Decimal(data.price.toString()),
+        cost: new Decimal(data.cost.toString()),
+        updated_at: data.updated_at,
       }
     }
   }

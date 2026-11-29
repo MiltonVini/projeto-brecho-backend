@@ -1,5 +1,12 @@
 import { Prisma, Product, StockType } from '@prisma/client'
-import { ProductUpdateInput } from './i-users-repository'
+
+export interface ProductUpdateInput {
+  id: string
+  description: string
+  price: number
+  cost: number
+  updated_at: Date
+}
 
 export type IProductFindInput = {
   is_sold?: boolean
