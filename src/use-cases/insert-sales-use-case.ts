@@ -1,10 +1,12 @@
 import { IProductRepository } from '@/repositories/i-products-repository'
 import {
+  IProductSaleUpdate,
   ISaleEffect,
   ISalesRepository,
 } from '@/repositories/i-sales-repository'
 import { ProductNotFoundError } from './errors/product-not-found-error'
 import { ProductAlreadySoldError } from './errors/product-already-sold-error'
+import { InsufficientStockError } from './errors/insufficient-stock-error'
 
 interface SalesUseCaseRequest {
   product_list: string[]
@@ -34,11 +36,11 @@ export class InsertSalesUseCase {
     const lastSaleId = await this.salesRepository.getLastSaleId()
     const sale_id = lastSaleId ? lastSaleId + 1n : 1n
 
-    const effect: ISaleEffect = { rows: [], updates: [] }
+    const rows: ISaleEffect['rows'] = []
 
-    // estado de trabalho: a mesma peca listada duas vezes precisa enxergar o
-    // efeito da ocorrencia anterior, que ainda nao foi gravado
-    const soldInThisSale = new Set<string>()
+    // uma entrada por produto, com o estado final; a mesma peca listada duas
+    // vezes precisa enxergar o efeito da ocorrencia anterior, ainda nao gravado
+    const updates = new Map<string, IProductSaleUpdate>()
 
     // a lista inteira e validada antes da primeira escrita
     for (const product_id of data.product_list) {
@@ -48,28 +50,53 @@ export class InsertSalesUseCase {
         throw new ProductNotFoundError()
       }
 
-      if (product.is_sold || soldInThisSale.has(product_id)) {
+      const pending = updates.get(product_id)
+
+      if (product.is_sold) {
         throw new ProductAlreadySoldError()
       }
 
-      effect.rows.push({
+      rows.push({
         sale_id,
         product_id,
         client_id: data.client_id,
         bag_id: data.bag_id,
       })
 
-      // Produtos de estoque unico sao marcados como vendidos
+      // Produtos de estoque unico sao marcados como vendidos; a mesma peca
+      // listada duas vezes na mesma venda e a mesma peca ja vendida
       if (product.stock_type === 'single') {
-        soldInThisSale.add(product_id)
-        effect.updates.push({
+        if (pending) {
+          throw new ProductAlreadySoldError()
+        }
+
+        updates.set(product_id, {
           id: product.id,
           stock: product.stock,
           is_sold: true,
         })
+        continue
       }
+
+      // Produtos de estoque multiplo tem baixa de uma unidade por item vendido
+      const available = pending ? (pending.stock ?? 0) : (product.stock ?? 0)
+
+      if (available <= 0) {
+        throw new InsufficientStockError()
+      }
+
+      const remaining = available - 1
+
+      updates.set(product_id, {
+        id: product.id,
+        stock: remaining,
+        is_sold: remaining === 0,
+      })
     }
 
-    await this.salesRepository.insertTransaction(effect)
+    await this.salesRepository.insertTransaction({
+      rows,
+      updates: [...updates.values()],
+    })
   }
 }

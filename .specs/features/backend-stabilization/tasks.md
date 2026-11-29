@@ -203,7 +203,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T6: Baixa de estoque para produtos de múltiplas unidades
+### T6: ✅ Baixa de estoque para produtos de múltiplas unidades
 
 **What**: Calcular no efeito da venda a redução de estoque e a marcação de vendido, bloqueando saldo insuficiente.
 **Where**: `src/use-cases/insert-sales-use-case.ts`
@@ -213,14 +213,14 @@ T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] `InsufficientStockError` criado em `src/use-cases/errors/insufficient-stock-error.ts` com a mensagem "Insufficient stock."
-- [ ] Produto `multiple` tem `stock` reduzido em uma unidade por item vendido
-- [ ] Produto `multiple` cujo `stock` chega a 0 recebe `is_sold` verdadeiro
-- [ ] Produto `multiple` com `stock` 0 na venda lança `InsufficientStockError` antes de qualquer escrita
-- [ ] Nenhum efeito calculado produz `stock` negativo
-- [ ] Spec de venda estendida cobrindo STAB-07, STAB-08, STAB-09 e STAB-10
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 15 tests pass (no silent deletions)
+- [x] `InsufficientStockError` criado em `src/use-cases/errors/insufficient-stock-error.ts` com a mensagem "Insufficient stock."
+- [x] Produto `multiple` tem `stock` reduzido em uma unidade por item vendido
+- [x] Produto `multiple` cujo `stock` chega a 0 recebe `is_sold` verdadeiro
+- [x] Produto `multiple` com `stock` 0 na venda lança `InsufficientStockError` antes de qualquer escrita
+- [x] Nenhum efeito calculado produz `stock` negativo
+- [x] Spec de venda estendida cobrindo STAB-07, STAB-08, STAB-09 e STAB-10
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 16 tests pass (plano previa 15; +1 pelo edge case da peça única listada duas vezes, que a spec lista em Edge Cases)
 
 **Tests**: unit
 **Gate**: quick

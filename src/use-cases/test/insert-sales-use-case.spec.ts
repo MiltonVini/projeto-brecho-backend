@@ -4,6 +4,7 @@ import { InMemoryProductRepository } from '@/repositories/in-memory/in-memory-pr
 import { InMemorySalesRepository } from '@/repositories/in-memory/in-memory-sales-repository'
 import { InsertSalesUseCase } from '../insert-sales-use-case'
 import { ProductAlreadySoldError } from '../errors/product-already-sold-error'
+import { InsufficientStockError } from '../errors/insufficient-stock-error'
 
 let productRepository: InMemoryProductRepository
 let salesRepository: InMemorySalesRepository
@@ -72,5 +73,57 @@ describe('InsertSalesUseCase', () => {
     expect(salesRepository.sales.every((sale) => sale.bag_id === 'bag-1')).toBe(
       true,
     )
+  })
+
+  it('rejects the sale when the same single product is listed twice', async () => {
+    const piece = await createProduct(StockType.single, 1)
+
+    await expect(() =>
+      sut.execute({ product_list: [piece.id, piece.id] }),
+    ).rejects.toBeInstanceOf(ProductAlreadySoldError)
+
+    expect(salesRepository.sales).toHaveLength(0)
+  })
+
+  it('decreases stock by one unit for a multiple stock product', async () => {
+    const product = await createProduct(StockType.multiple, 3)
+
+    await sut.execute({ product_list: [product.id] })
+
+    const stored = await productRepository.findById(product.id)
+    expect(stored?.stock).toBe(2)
+    expect(stored?.is_sold).toBe(false)
+  })
+
+  it('marks a multiple stock product as sold when stock reaches zero', async () => {
+    const product = await createProduct(StockType.multiple, 2)
+
+    await sut.execute({ product_list: [product.id, product.id] })
+
+    const stored = await productRepository.findById(product.id)
+    expect(stored?.stock).toBe(0)
+    expect(stored?.is_sold).toBe(true)
+  })
+
+  it('rejects the sale when stock is insufficient', async () => {
+    const product = await createProduct(StockType.multiple, 0)
+
+    await expect(() =>
+      sut.execute({ product_list: [product.id] }),
+    ).rejects.toBeInstanceOf(InsufficientStockError)
+
+    expect(salesRepository.sales).toHaveLength(0)
+  })
+
+  it('never produces a negative stock', async () => {
+    const product = await createProduct(StockType.multiple, 2)
+
+    await expect(() =>
+      sut.execute({ product_list: [product.id, product.id, product.id] }),
+    ).rejects.toBeInstanceOf(InsufficientStockError)
+
+    const stored = await productRepository.findById(product.id)
+    expect(stored?.stock).toBe(2)
+    expect(salesRepository.sales).toHaveLength(0)
   })
 })

@@ -157,10 +157,10 @@ Toda ambiguidade está resolvida ou registrada aqui.
 | STAB-04 | P1: Escrita confiável | Implementing | Implemented (T5) |
 | STAB-05 | P1: Escrita confiável | Implementing | Implemented (T5) |
 | STAB-06 | P1: Escrita confiável | Implementing | Implemented (T5) |
-| STAB-07 | P1: Baixa de estoque | Tasks | Pending |
-| STAB-08 | P1: Baixa de estoque | Tasks | Pending |
-| STAB-09 | P1: Baixa de estoque | Tasks | Pending |
-| STAB-10 | P1: Baixa de estoque | Tasks | Pending |
+| STAB-07 | P1: Baixa de estoque | Implementing | Implemented (T6) |
+| STAB-08 | P1: Baixa de estoque | Implementing | Implemented (T6) |
+| STAB-09 | P1: Baixa de estoque | Implementing | Implemented (T6) |
+| STAB-10 | P1: Baixa de estoque | Implementing | Implemented (T6) |
 | STAB-11 | P2: Correção e remoção de produtos | Tasks | Pending |
 | STAB-12 | P2: Correção e remoção de produtos | Tasks | Pending |
 | STAB-13 | P2: Correção e remoção de produtos | Tasks | Pending |
