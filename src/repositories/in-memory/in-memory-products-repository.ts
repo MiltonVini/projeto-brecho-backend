@@ -33,11 +33,21 @@ export class InMemoryProductRepository implements IProductRepository {
     const index = this.products.findIndex((p) => p.id === data.id)
 
     if (index >= 0) {
+      const current = this.products[index]
+
       this.products[index] = {
-        ...this.products[index],
-        description: data.description,
-        price: new Decimal(data.price.toString()),
-        cost: new Decimal(data.cost.toString()),
+        ...current,
+        description: data.description ?? current.description,
+        price:
+          data.price !== undefined
+            ? new Decimal(data.price.toString())
+            : current.price,
+        cost:
+          data.cost !== undefined
+            ? new Decimal(data.cost.toString())
+            : current.cost,
+        stock: data.stock !== undefined ? data.stock : current.stock,
+        stock_type: data.stock_type ?? current.stock_type,
         updated_at: data.updated_at,
       }
     }

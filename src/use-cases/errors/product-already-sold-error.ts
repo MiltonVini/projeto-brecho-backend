@@ -1,5 +1,5 @@
 export class ProductAlreadySoldError extends Error {
-  constructor() {
-    super('Product already sold.')
+  constructor(message = 'Product already sold.') {
+    super(message)
   }
 }

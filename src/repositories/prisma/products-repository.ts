@@ -21,9 +21,18 @@ export class PrismaProductRepository implements IProductRepository {
     return product
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async update(data: ProductUpdateInput): Promise<void> {
-    throw new Error('Method not implemented.')
+    await prisma.product.update({
+      where: { id: data.id },
+      data: {
+        description: data.description,
+        price: data.price,
+        cost: data.cost,
+        stock: data.stock,
+        stock_type: data.stock_type,
+        updated_at: data.updated_at,
+      },
+    })
   }
 
   async findById(id: string) {

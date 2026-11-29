@@ -77,6 +77,15 @@ export class PrismaSalesRepository implements ISalesRepository {
     return sales
   }
 
+  async hasSalesForProduct(productId: string) {
+    const sale = await prisma.sales.findFirst({
+      where: { product_id: productId },
+      select: { id: true },
+    })
+
+    return sale !== null
+  }
+
   async getLastSaleId() {
     const lastSale = await prisma.sales.findFirst({
       orderBy: {

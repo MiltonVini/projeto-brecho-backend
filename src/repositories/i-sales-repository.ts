@@ -46,5 +46,6 @@ export interface ISalesRepository {
   insert(data: ISalesCreateInput): Promise<Sales>
   insertTransaction(effect: ISaleEffect): Promise<void>
   getLastSaleId(): Promise<bigint | null>
+  hasSalesForProduct(productId: string): Promise<boolean>
   findSalesByBag(bagId: string): Promise<ISalesOutput[] | null>
 }

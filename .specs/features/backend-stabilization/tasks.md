@@ -289,7 +289,7 @@ T7 → T15
 
 ---
 
-### T9: Use case de atualização de produto
+### T9: ✅ Use case de atualização de produto
 
 **What**: Criar o use case que atualiza produto respeitando a trava de preço e custo após venda.
 **Where**: `src/use-cases/update-product-use-case.ts`
@@ -299,13 +299,16 @@ T7 → T15
 
 **Done when**:
 
-- [ ] Produto sem venda registrada tem `description`, `price`, `cost`, `stock` e `stock_type` persistidos
-- [ ] Alteração de `price` ou `cost` em produto já vendido lança `ProductAlreadySoldError` com a mensagem "Cannot change price or cost of a sold product."
-- [ ] Alteração apenas de `description` ou `stock` em produto já vendido é persistida
-- [ ] Produto inexistente ou com `deleted_at` preenchido lança `ProductNotFoundError`
-- [ ] Spec `src/use-cases/test/update-product-use-case.spec.ts` criada cobrindo STAB-11, STAB-12, STAB-13 e STAB-17
-- [ ] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
-- [ ] Test count: 24 tests pass (no silent deletions)
+- [x] Produto sem venda registrada tem `description`, `price`, `cost`, `stock` e `stock_type` persistidos
+- [x] Alteração de `price` ou `cost` em produto já vendido lança `ProductAlreadySoldError` com a mensagem "Cannot change price or cost of a sold product."
+- [x] Alteração apenas de `description` ou `stock` em produto já vendido é persistida
+- [x] Produto inexistente ou com `deleted_at` preenchido lança `ProductNotFoundError`
+- [x] Spec `src/use-cases/test/update-product-use-case.spec.ts` criada cobrindo STAB-11, STAB-12, STAB-13 e STAB-17
+- [x] Gate check passes: `npx tsc --noEmit && npx vitest run --reporter=verbose`
+- [x] Test count: 28 tests pass (plano previa 24, antes do T15 e do teste extra do T6)
+- [x] `hasSalesForProduct` acrescentado ao repositório de vendas: `is_sold` não basta, porque produto `multiple` com estoque restante tem `is_sold` falso mesmo já tendo vendido
+- [x] `ProductAlreadySoldError` passa a aceitar mensagem, porque STAB-04 e STAB-12 usam a mesma classe com textos distintos
+- [~] O teste de STAB-17 cobre só o update neste commit; a metade do delete entra em T10
 
 **Tests**: unit
 **Gate**: quick

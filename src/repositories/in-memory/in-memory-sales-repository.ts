@@ -52,6 +52,10 @@ export class InMemorySalesRepository implements ISalesRepository {
     }
   }
 
+  async hasSalesForProduct(productId: string) {
+    return this.sales.some((sale) => sale.product_id === productId)
+  }
+
   async getLastSaleId() {
     if (this.sales.length === 0) {
       return null

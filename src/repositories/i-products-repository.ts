@@ -2,9 +2,11 @@ import { Prisma, Product, StockType } from '@prisma/client'
 
 export interface ProductUpdateInput {
   id: string
-  description: string
-  price: number
-  cost: number
+  description?: string
+  price?: number
+  cost?: number
+  stock?: number | null
+  stock_type?: StockType
   updated_at: Date
 }
 
