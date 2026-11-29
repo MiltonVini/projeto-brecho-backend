@@ -1,7 +1,7 @@
 # backend-stabilization proofs
 
-**HEAD**: 087ed5e
-**Tree**: dirty - docker-compose.yml
+**HEAD**: be70f77
+**Tree**: clean
 **Shell**: /bin/sh
 **Result**: 29 pass, 0 fail
 
@@ -42,8 +42,8 @@
 `Run unit` - exit 0
 
 ```
-   Start at  22:30:12
-   Duration  882ms (transform 445ms, setup 0ms, collect 1.03s, tests 92ms, environment 2ms, prepare 787ms)
+   Start at  22:44:03
+   Duration  881ms (transform 389ms, setup 0ms, collect 989ms, tests 87ms, environment 2ms, prepare 767ms)
 
 stderr | src/http/test/error-handler.spec.ts > errorHandler > responds 500 when the route throws an unexpected error
 Error: unexpected failure
