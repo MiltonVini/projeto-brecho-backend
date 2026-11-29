@@ -129,7 +129,7 @@ T11 → T12 → T13 → T14
 
 ---
 
-### T3: ⚠️ Migração deleted_at em products e clients
+### T3: ✅ Migração deleted_at em products e clients
 
 **What**: Acrescentar a coluna opcional `deleted_at` aos modelos `Product` e `Clients` e gerar a migração.
 **Where**: `prisma/schema.prisma`
@@ -140,7 +140,7 @@ T11 → T12 → T13 → T14
 **Done when**:
 
 - [x] `deleted_at DateTime?` presente em `Product` e em `Clients`
-- [~] Migração **escrita à mão** em `prisma/migrations/20261129004900_add_deleted_at_to_products_and_clients/`; `migrate dev` não pôde rodar (Postgres em loop de restart, dados PG16 x imagem PG18)
+- [x] Migração escrita à mão em `prisma/migrations/20261129004900_add_deleted_at_to_products_and_clients/` e aplicada com `prisma migrate deploy`; `migrate dev` não rodou porque o Postgres estava em loop de restart (dados PG16 x imagem PG18), resolvido fixando a imagem em `bitnamilegacy/postgresql:16`
 - [x] `npx prisma generate` executado e os tipos refletem a coluna
 - [x] Gate check passes: `npm run build && npx eslint src --ext .ts && npx tsc --noEmit && npx vitest run`
 - [x] Test count: 8 tests pass (no silent deletions)
@@ -506,7 +506,7 @@ Proof: run unit | ✓ GetProductsUseCase > returns an empty list when search mat
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** none
+**Settled mid-build:** 2026-11-28 - migração antiga `20250408161229_add_email_column_to_clients_table` estava meio aplicada no banco local (coluna `email` já existia como NOT NULL, `instagram_name` seguia nullable): registrada com `migrate resolve --applied`, sem alterar constraints dos dados. Drift remanescente: `clients.instagram_name` nullable no banco e obrigatório no schema. 2026-11-28 - Postgres local: user: "Pinar a imagem em PG 16 (recomendado)" - imagem fixada no docker-compose.yml, sem perda dos dados; migração do T3 aplicada com `prisma migrate deploy` depois. 2026-11-28 - edição não commitada do docker-compose.yml: user: "É minha, deixa como está" - não commitar nem descartar; pendente antes de `check_proofs.py`, que exige árvore limpa.
 **Dispatched:** none
 **Walked:** none - feature sem tela; as histórias são verificadas pelos testes de use case
 
