@@ -41,7 +41,7 @@ docker compose up   # Postgres (bitnami) + app
 ## Variáveis de ambiente
 
 Validadas por Zod em `src/env/index.ts` — a aplicação **não sobe** se faltar alguma:
-`DATABASE_URL`, `JWT_SECRET`, `EXPIRES_IN`, `NODE_ENV` (`dev` | `test` | `production`), `PORT` (default 3333).
+`DATABASE_URL`, `JWT_SECRET`, `EXPIRES_IN`, `NODE_ENV` (`dev` | `test` | `production`), `PORT` (default 3333), `CORS_ORIGINS` (opcional, lista separada por vírgula; default `http://127.0.0.1:5173,https://www.unusualshop.com.br`).
 
 ## Projeto relacionado (frontend)
 

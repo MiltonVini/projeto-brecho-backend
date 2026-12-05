@@ -35,13 +35,15 @@ Consumido por `/home/milton/projeto-brecho-frontend` via `src/lib/axios.ts` (`VI
 
 ## CORS
 
-Origens liberadas em `src/app.ts`:
+Origens liberadas via variável de ambiente `CORS_ORIGINS` (lista separada por vírgula, lida em `src/env/index.ts` e usada em `src/app.ts`). Sem a variável, o default é:
 
-```ts
-origin: ['http://127.0.0.1:5173', 'https://www.unusualshop.com.br']
+```
+CORS_ORIGINS=http://127.0.0.1:5173,https://www.unusualshop.com.br
 ```
 
-O Vite dev server sobe em `5173`. Se abrir o frontend em `http://localhost:5173` (e não `127.0.0.1`), a requisição é bloqueada — ou acessa por `127.0.0.1`, ou adiciona a origem nessa lista.
+No deploy (Render), incluir a URL do frontend na Vercel, ex.: `https://<projeto>.vercel.app`.
+
+O Vite dev server sobe em `5173`. Se abrir o frontend em `http://localhost:5173` (e não `127.0.0.1`), a requisição é bloqueada — ou acessa por `127.0.0.1`, ou adiciona a origem em `CORS_ORIGINS`.
 
 ## Checklist ao mexer em um endpoint
 
