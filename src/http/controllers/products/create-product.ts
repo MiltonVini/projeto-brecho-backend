@@ -34,7 +34,10 @@ export async function createProduct(
     const productRepository = new PrismaProductRepository()
     const createProductUseCase = new CreateProductUseCase(productRepository)
 
-    await createProductUseCase.execute(data)
+    await createProductUseCase.execute({
+      ...data,
+      user_id: request.user_id,
+    })
   } catch (error) {
     console.error(error)
     throw error

@@ -142,7 +142,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T4: Produtos com escopo de loja
+### T4: ✅ Produtos com escopo de loja
 
 **What**: `IProductRepository` com `user_id` (remove `updateToSold` e `findProductStockType`); `CreateProduct`, `GetProducts`, `GetProductDetails`, `UpdateProduct` e `DeleteProduct` recebem `user_id`; `InsertSales` e `InsertProductsInBag` recebem `user_id` no request e chamam `findManyByIds(ids, user_id)`; os controllers passam `request.user_id`.
 **Where**: `src/repositories/i-products-repository.ts` (+ prisma, in-memory, 7 use cases, 7 controllers, specs)
@@ -152,12 +152,12 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Produto criado guarda o `user_id` informado
-- [ ] Listagem só da loja; loja nova recebe lista vazia
-- [ ] Detalhe, update e delete de produto de outra loja → `ProductNotFoundError`, com o produto inalterado
-- [ ] Venda com produto de outra loja → `ProductNotFoundError`; nenhuma linha em `sales`, e `stock`/`is_sold` de todos os produtos (os da loja e o da outra) inalterados
-- [ ] Inserção em sacola com produto de outra loja → `ProductNotFoundError`
-- [ ] Gate rápido passa, sem nenhum teste removido
+- [x] Produto criado guarda o `user_id` informado
+- [x] Listagem só da loja; loja nova recebe lista vazia
+- [x] Detalhe, update e delete de produto de outra loja → `ProductNotFoundError`, com o produto inalterado
+- [x] Venda com produto de outra loja → `ProductNotFoundError`; nenhuma linha em `sales`, e `stock`/`is_sold` de todos os produtos (os da loja e o da outra) inalterados
+- [x] Inserção em sacola com produto de outra loja → `ProductNotFoundError`
+- [x] Gate rápido passa, sem nenhum teste removido
 
 **Tests**: unit
 **Gate**: quick

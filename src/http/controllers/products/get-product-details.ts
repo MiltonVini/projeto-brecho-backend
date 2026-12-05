@@ -20,7 +20,10 @@ export async function getProductDetaisController(
       productRepository,
     )
 
-    const product = await getProductDetailsUseCase.execute(id)
+    const product = await getProductDetailsUseCase.execute({
+      id,
+      user_id: request.user_id,
+    })
 
     return reply.status(200).send(product)
   } catch (error) {

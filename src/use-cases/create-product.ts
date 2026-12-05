@@ -8,6 +8,7 @@ interface ProductUseCaseRequest {
   cost: number
   stock?: number
   stock_type: StockType
+  user_id: string
 }
 
 interface ProductUseCaseResponse {
@@ -30,6 +31,7 @@ export class CreateProductUseCase {
       cost: data.cost,
       stock: data.stock_type === 'single' ? 1 : data.stock, // TODO: Criar uma regra para definir estoque com base no tipo de estoque
       stock_type: data.stock_type,
+      user_id: data.user_id,
     })
 
     return {

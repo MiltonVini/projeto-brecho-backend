@@ -20,6 +20,7 @@ export async function getProducts(
   const { search } = getProductsQuerySchema.parse(request.query)
 
   const data = {
+    user_id: request.user_id,
     is_sold,
     search,
   }

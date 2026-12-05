@@ -13,6 +13,7 @@ interface SalesUseCaseRequest {
   product_list: string[]
   client_id?: string
   bag_id?: string
+  user_id: string
 }
 
 export class InsertSalesUseCase {
@@ -31,6 +32,7 @@ export class InsertSalesUseCase {
 
     const products = await this.productRepository.findManyByIds(
       data.product_list,
+      data.user_id,
     )
 
     const productsById = new Map(

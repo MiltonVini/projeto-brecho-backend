@@ -9,6 +9,7 @@ import { EmptyProductListError } from './errors/empty-product-list-error'
 export interface inserProductsInBagRequest {
   client_id: string
   product_list: string[]
+  user_id: string
 }
 
 export class InsertProductsInBagUseCase {
@@ -37,6 +38,7 @@ export class InsertProductsInBagUseCase {
 
     const products = await this.productRepository.findManyByIds(
       data.product_list,
+      data.user_id,
     )
 
     const productsById = new Map(

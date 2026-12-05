@@ -1,5 +1,5 @@
-import { Prisma } from '@prisma/client'
 import {
+  IProductCreateInput,
   IProductRepository,
   IProductFindInput,
   ProductUpdateInput,
@@ -7,7 +7,7 @@ import {
 import { prisma } from '@/lib/prisma'
 
 export class PrismaProductRepository implements IProductRepository {
-  async create(data: Prisma.ProductCreateInput) {
+  async create(data: IProductCreateInput) {
     const product = await prisma.product.create({
       data: {
         description: data.description,
@@ -16,6 +16,9 @@ export class PrismaProductRepository implements IProductRepository {
         stock: data.stock,
         stock_type: data.stock_type,
         created_at: new Date(),
+        user: {
+          connect: { id: data.user_id },
+        },
       },
     })
     return product
@@ -23,7 +26,7 @@ export class PrismaProductRepository implements IProductRepository {
 
   async update(data: ProductUpdateInput): Promise<void> {
     await prisma.product.update({
-      where: { id: data.id },
+      where: { id: data.id, user_id: data.user_id },
       data: {
         description: data.description,
         price: data.price,
@@ -36,19 +39,21 @@ export class PrismaProductRepository implements IProductRepository {
     })
   }
 
-  async findById(id: string) {
+  async findById(id: string, user_id: string) {
     const product = await prisma.product.findFirst({
       where: {
         id,
+        user_id,
       },
     })
     return product
   }
 
-  async findManyByIds(ids: string[]) {
+  async findManyByIds(ids: string[], user_id: string) {
     const products = await prisma.product.findMany({
       where: {
         id: { in: ids },
+        user_id,
         deleted_at: null,
       },
     })
@@ -56,30 +61,9 @@ export class PrismaProductRepository implements IProductRepository {
     return products
   }
 
-  async findProductStockType(id: string) {
-    const product = await prisma.product.findFirst({
-      where: {
-        id,
-      },
-    })
-
-    return product?.stock_type || null
-  }
-
-  async updateToSold(id: string) {
+  async softDelete(id: string, user_id: string) {
     await prisma.product.update({
-      where: {
-        id,
-      },
-      data: {
-        is_sold: true,
-      },
-    })
-  }
-
-  async softDelete(id: string) {
-    await prisma.product.update({
-      where: { id },
+      where: { id, user_id },
       data: { deleted_at: new Date() },
     })
   }
@@ -87,6 +71,7 @@ export class PrismaProductRepository implements IProductRepository {
   async findAll(data: IProductFindInput) {
     const products = await prisma.product.findMany({
       where: {
+        user_id: data.user_id,
         is_sold: data.is_sold,
         deleted_at: null,
         description: data.search

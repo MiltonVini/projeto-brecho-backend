@@ -32,6 +32,7 @@ export async function insertProductsInBag(
 
     await inserProductsBagUseCase.execute({
       ...data,
+      user_id: request.user_id,
     })
 
     return reply.status(201).send()

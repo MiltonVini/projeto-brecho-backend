@@ -154,23 +154,23 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1, T3) |
+| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1, T3, T4) |
 | TEN-02 | P1: Dados isolados por loja | Implementing | Implemented (T2) |
 | TEN-03 | P1: Dados isolados por loja | Implementing | Implemented (T3) |
-| TEN-04 | P1: Dados isolados por loja | Design | Pending |
+| TEN-04 | P1: Dados isolados por loja | Implementing | Implemented (T4) |
 | TEN-05 | P1: Dados isolados por loja | Design | Pending |
 | TEN-06 | P1: Dados isolados por loja | Implementing | Implemented (T3) |
-| TEN-07 | P1: Dados isolados por loja | Design | Pending |
+| TEN-07 | P1: Dados isolados por loja | Implementing | Implemented (T4) |
 | TEN-08 | P1: Dados isolados por loja | Design | Pending |
 | TEN-09 | P1: Dados isolados por loja | Design | Pending |
 | TEN-10 | P1: Dados isolados por loja | Design | Pending |
 | TEN-11 | P1: Dados isolados por loja | Design | Pending |
 | TEN-12 | P1: Operações compostas não cruzam lojas | Design | Pending |
 | TEN-13 | P1: Operações compostas não cruzam lojas | Design | Pending |
-| TEN-14 | P1: Operações compostas não cruzam lojas | Design | Pending |
-| TEN-15 | P1: Operações compostas não cruzam lojas | Design | Pending |
+| TEN-14 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
+| TEN-15 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
 | TEN-16 | P1: Operações compostas não cruzam lojas | Design | Pending |
-| TEN-17 | P1: Operações compostas não cruzam lojas | Design | Pending |
+| TEN-17 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
 | TEN-18 | P1: Operações compostas não cruzam lojas | Design | Pending |
 | TEN-19 | P1: Operações compostas não cruzam lojas | Design | Pending |
 | TEN-20 | P1: Unicidade e numeração por loja | Design | Pending |
@@ -178,7 +178,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-22 | P1: Unicidade e numeração por loja | Implementing | Implemented (T3) |
 | TEN-23 | P1: Unicidade e numeração por loja | Implementing | Implemented (T3) |
 | TEN-24 | P1: Identidade do tenant vem do token | Implementing | Implemented (T2) |
-| TEN-25 | P1: Identidade do tenant vem do token | Implementing | Implemented (T3) |
+| TEN-25 | P1: Identidade do tenant vem do token | Implementing | Implemented (T3, T4) |
 | TEN-26 | P1: Identidade do tenant vem do token | Design | Pending |
 
 **Coverage:** 26 total, 0 mapped to tasks, 26 unmapped ⚠️

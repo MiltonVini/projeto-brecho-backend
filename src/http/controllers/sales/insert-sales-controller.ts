@@ -28,7 +28,7 @@ export async function insertSalesController(
       productRepository,
     )
 
-    await salesUseCase.execute(data)
+    await salesUseCase.execute({ ...data, user_id: request.user_id })
 
     return reply.status(201).send()
   } catch (error) {

@@ -9,7 +9,13 @@ import { InMemoryProductRepository } from './in-memory-products-repository'
 
 export class InMemoryBagRepository implements IBagRepository {
   private bags: Bags[] = []
-  private sales: { bag_id: string; product_id: string; price: number }[] = []
+  private sales: {
+    bag_id: string
+    product_id: string
+    price: number
+    user_id: string
+  }[] = []
+
   private products: { id: string; price: number }[] = []
   private productRepository?: InMemoryProductRepository
 
@@ -51,7 +57,10 @@ export class InMemoryBagRepository implements IBagRepository {
     for (const sale of salesForBag) {
       // sem fallback: o total depende da juncao com products, como o
       // SUM(p.price) do $queryRaw. Com fallback o teste de STAB-16 nao falharia
-      const product = await this.productRepository?.findById(sale.product_id)
+      const product = await this.productRepository?.findById(
+        sale.product_id,
+        sale.user_id,
+      )
       total_amount += product ? product.price.toNumber() : 0
     }
 
@@ -96,8 +105,8 @@ export class InMemoryBagRepository implements IBagRepository {
   /**
    * Métodos extras úteis para teste unitário
    */
-  addSale(bag_id: string, product_id: string, price: number) {
-    this.sales.push({ bag_id, product_id, price })
+  addSale(bag_id: string, product_id: string, price: number, user_id: string) {
+    this.sales.push({ bag_id, product_id, price, user_id })
   }
 
   addProduct(id: string, price: number) {

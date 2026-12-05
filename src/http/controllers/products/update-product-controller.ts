@@ -35,7 +35,11 @@ export async function updateProduct(
       salesRepository,
     )
 
-    const product = await updateProductUseCase.execute({ id, ...data })
+    const product = await updateProductUseCase.execute({
+      id,
+      user_id: request.user_id,
+      ...data,
+    })
 
     return reply.status(200).send(product)
   } catch (error) {

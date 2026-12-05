@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { randomUUID } from 'crypto'
 import { StockType } from '@prisma/client'
 import { InMemoryProductRepository } from '@/repositories/in-memory/in-memory-products-repository'
 import { InMemorySalesRepository } from '@/repositories/in-memory/in-memory-sales-repository'
@@ -6,18 +7,25 @@ import { InsertSalesUseCase } from '../insert-sales-use-case'
 import { ProductAlreadySoldError } from '../errors/product-already-sold-error'
 import { InsufficientStockError } from '../errors/insufficient-stock-error'
 import { EmptyProductListError } from '../errors/empty-product-list-error'
+import { ProductNotFoundError } from '../errors/product-not-found-error'
 
 let productRepository: InMemoryProductRepository
 let salesRepository: InMemorySalesRepository
 let sut: InsertSalesUseCase
+let user_id: string
 
-async function createProduct(stock_type: StockType, stock: number) {
+async function createProduct(
+  stock_type: StockType,
+  stock: number,
+  owner = user_id,
+) {
   return productRepository.create({
     description: 'Blazer de alfaiataria',
     price: 180,
     cost: 60,
     stock,
     stock_type,
+    user_id: owner,
   })
 }
 
@@ -26,20 +34,21 @@ describe('InsertSalesUseCase', () => {
     productRepository = new InMemoryProductRepository()
     salesRepository = new InMemorySalesRepository(productRepository)
     sut = new InsertSalesUseCase(salesRepository, productRepository)
+    user_id = randomUUID()
   })
 
   it('rejects the sale when a product is already sold', async () => {
     const available = await createProduct(StockType.single, 1)
     const sold = await createProduct(StockType.single, 1)
 
-    await sut.execute({ product_list: [sold.id] })
+    await sut.execute({ user_id, product_list: [sold.id] })
 
     await expect(() =>
-      sut.execute({ product_list: [available.id, sold.id] }),
+      sut.execute({ user_id, product_list: [available.id, sold.id] }),
     ).rejects.toBeInstanceOf(ProductAlreadySoldError)
 
     await expect(() =>
-      sut.execute({ product_list: [available.id, sold.id] }),
+      sut.execute({ user_id, product_list: [available.id, sold.id] }),
     ).rejects.toThrowError('Product already sold.')
   })
 
@@ -47,11 +56,11 @@ describe('InsertSalesUseCase', () => {
     const available = await createProduct(StockType.single, 1)
     const sold = await createProduct(StockType.single, 1)
 
-    await sut.execute({ product_list: [sold.id] })
+    await sut.execute({ user_id, product_list: [sold.id] })
     const rowsBefore = salesRepository.sales.length
 
     await expect(() =>
-      sut.execute({ product_list: [available.id, sold.id] }),
+      sut.execute({ user_id, product_list: [available.id, sold.id] }),
     ).rejects.toBeInstanceOf(ProductAlreadySoldError)
 
     expect(salesRepository.sales).toHaveLength(rowsBefore)
@@ -66,6 +75,7 @@ describe('InsertSalesUseCase', () => {
     const third = await createProduct(StockType.single, 1)
 
     await sut.execute({
+      user_id,
       product_list: [first.id, second.id, third.id],
       bag_id: 'bag-1',
     })
@@ -84,7 +94,7 @@ describe('InsertSalesUseCase', () => {
     const piece = await createProduct(StockType.single, 1)
 
     await expect(() =>
-      sut.execute({ product_list: [piece.id, piece.id] }),
+      sut.execute({ user_id, product_list: [piece.id, piece.id] }),
     ).rejects.toBeInstanceOf(ProductAlreadySoldError)
 
     expect(salesRepository.sales).toHaveLength(0)
@@ -93,9 +103,9 @@ describe('InsertSalesUseCase', () => {
   it('decreases stock by one unit for a multiple stock product', async () => {
     const product = await createProduct(StockType.multiple, 3)
 
-    await sut.execute({ product_list: [product.id] })
+    await sut.execute({ user_id, product_list: [product.id] })
 
-    const stored = await productRepository.findById(product.id)
+    const stored = await productRepository.findById(product.id, user_id)
     expect(stored?.stock).toBe(2)
     expect(stored?.is_sold).toBe(false)
   })
@@ -103,9 +113,9 @@ describe('InsertSalesUseCase', () => {
   it('marks a multiple stock product as sold when stock reaches zero', async () => {
     const product = await createProduct(StockType.multiple, 2)
 
-    await sut.execute({ product_list: [product.id, product.id] })
+    await sut.execute({ user_id, product_list: [product.id, product.id] })
 
-    const stored = await productRepository.findById(product.id)
+    const stored = await productRepository.findById(product.id, user_id)
     expect(stored?.stock).toBe(0)
     expect(stored?.is_sold).toBe(true)
   })
@@ -114,11 +124,11 @@ describe('InsertSalesUseCase', () => {
     const product = await createProduct(StockType.multiple, 0)
 
     await expect(() =>
-      sut.execute({ product_list: [product.id] }),
+      sut.execute({ user_id, product_list: [product.id] }),
     ).rejects.toBeInstanceOf(InsufficientStockError)
 
     await expect(() =>
-      sut.execute({ product_list: [product.id] }),
+      sut.execute({ user_id, product_list: [product.id] }),
     ).rejects.toThrowError('Insufficient stock.')
 
     expect(salesRepository.sales).toHaveLength(0)
@@ -128,24 +138,70 @@ describe('InsertSalesUseCase', () => {
     const product = await createProduct(StockType.multiple, 2)
 
     await expect(() =>
-      sut.execute({ product_list: [product.id, product.id, product.id] }),
+      sut.execute({
+        user_id,
+        product_list: [product.id, product.id, product.id],
+      }),
     ).rejects.toBeInstanceOf(InsufficientStockError)
 
-    const stored = await productRepository.findById(product.id)
+    const stored = await productRepository.findById(product.id, user_id)
     expect(stored?.stock).toBe(2)
     expect(salesRepository.sales).toHaveLength(0)
   })
 
   it('rejects an empty product list', async () => {
     await expect(() =>
-      sut.execute({ product_list: [] }),
+      sut.execute({ user_id, product_list: [] }),
     ).rejects.toBeInstanceOf(EmptyProductListError)
 
-    await expect(() => sut.execute({ product_list: [] })).rejects.toThrowError(
-      'Product list cannot be empty.',
-    )
+    await expect(() =>
+      sut.execute({ user_id, product_list: [] }),
+    ).rejects.toThrowError('Product list cannot be empty.')
 
     expect(salesRepository.insertTransactionCalls).toBe(0)
     expect(salesRepository.sales).toHaveLength(0)
+  })
+  it('rejects a product of another tenant with ProductNotFoundError', async () => {
+    const own = await createProduct(StockType.single, 1)
+    const foreign = await createProduct(StockType.single, 1, randomUUID())
+
+    await expect(() =>
+      sut.execute({ user_id, product_list: [own.id, foreign.id] }),
+    ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    await expect(() =>
+      sut.execute({ user_id, product_list: [foreign.id] }),
+    ).rejects.toThrowError('Product not found')
+  })
+
+  it('persists nothing and keeps every product unchanged when a product belongs to another tenant', async () => {
+    const otherTenant = randomUUID()
+    const own = await createProduct(StockType.multiple, 3)
+    const foreignSingle = await createProduct(StockType.single, 1, otherTenant)
+    const foreignMultiple = await createProduct(
+      StockType.multiple,
+      5,
+      otherTenant,
+    )
+    const snapshot = [{ ...own }, { ...foreignSingle }, { ...foreignMultiple }]
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [own.id, foreignSingle.id, foreignMultiple.id],
+      }),
+    ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    expect(salesRepository.sales).toHaveLength(0)
+    expect(salesRepository.insertTransactionCalls).toBe(0)
+    expect(await productRepository.findById(own.id, user_id)).toEqual(
+      snapshot[0],
+    )
+    expect(
+      await productRepository.findById(foreignSingle.id, otherTenant),
+    ).toEqual(snapshot[1])
+    expect(
+      await productRepository.findById(foreignMultiple.id, otherTenant),
+    ).toEqual(snapshot[2])
   })
 })

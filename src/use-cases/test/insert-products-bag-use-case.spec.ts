@@ -14,14 +14,16 @@ let bagRepository: InMemoryBagRepository
 let bagProductsRepository: InMemoryBagProductsRepository
 let productRepository: InMemoryProductRepository
 let sut: InsertProductsInBagUseCase
+let user_id: string
 
-async function createSoldProduct(sold = true) {
+async function createSoldProduct(sold = true, owner = user_id) {
   const product = await productRepository.create({
     description: 'Saia midi',
     price: 90,
     cost: 30,
     stock: 1,
     stock_type: StockType.single,
+    user_id: owner,
   })
 
   if (sold) {
@@ -45,6 +47,7 @@ describe('InsertProductsInBagUseCase', () => {
       bagProductsRepository,
       productRepository,
     )
+    user_id = randomUUID()
   })
 
   it('rejects when the client has no active bag', async () => {
@@ -54,6 +57,7 @@ describe('InsertProductsInBagUseCase', () => {
       cost: 30,
       stock: 1,
       stock_type: StockType.single,
+      user_id,
     })
     productRepository.applySaleUpdate({
       id: product.id,
@@ -62,11 +66,19 @@ describe('InsertProductsInBagUseCase', () => {
     })
 
     await expect(() =>
-      sut.execute({ client_id: randomUUID(), product_list: [product.id] }),
+      sut.execute({
+        user_id,
+        client_id: randomUUID(),
+        product_list: [product.id],
+      }),
     ).rejects.toBeInstanceOf(ClientHasNoActiveBagError)
 
     await expect(() =>
-      sut.execute({ client_id: randomUUID(), product_list: [product.id] }),
+      sut.execute({
+        user_id,
+        client_id: randomUUID(),
+        product_list: [product.id],
+      }),
     ).rejects.toThrowError('Client does not have an active bag.')
   })
 
@@ -77,6 +89,7 @@ describe('InsertProductsInBagUseCase', () => {
       cost: 30,
       stock: 1,
       stock_type: StockType.single,
+      user_id,
     })
     productRepository.applySaleUpdate({
       id: product.id,
@@ -85,7 +98,11 @@ describe('InsertProductsInBagUseCase', () => {
     })
 
     await expect(() =>
-      sut.execute({ client_id: randomUUID(), product_list: [product.id] }),
+      sut.execute({
+        user_id,
+        client_id: randomUUID(),
+        product_list: [product.id],
+      }),
     ).rejects.toBeInstanceOf(ClientHasNoActiveBagError)
 
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
@@ -97,11 +114,19 @@ describe('InsertProductsInBagUseCase', () => {
     const product = await createSoldProduct()
 
     await expect(() =>
-      sut.execute({ client_id, product_list: [product.id, randomUUID()] }),
+      sut.execute({
+        user_id,
+        client_id,
+        product_list: [product.id, randomUUID()],
+      }),
     ).rejects.toBeInstanceOf(ProductNotFoundError)
 
     await expect(() =>
-      sut.execute({ client_id, product_list: [product.id, randomUUID()] }),
+      sut.execute({
+        user_id,
+        client_id,
+        product_list: [product.id, randomUUID()],
+      }),
     ).rejects.toThrowError('Product not found')
 
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
@@ -114,7 +139,7 @@ describe('InsertProductsInBagUseCase', () => {
     const notSold = await createSoldProduct(false)
 
     await expect(() =>
-      sut.execute({ client_id, product_list: [sold.id, notSold.id] }),
+      sut.execute({ user_id, client_id, product_list: [sold.id, notSold.id] }),
     ).rejects.toBeInstanceOf(ProductNotSold)
 
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
@@ -128,6 +153,7 @@ describe('InsertProductsInBagUseCase', () => {
     const third = await createSoldProduct()
 
     await sut.execute({
+      user_id,
       client_id,
       product_list: [first.id, second.id, third.id],
     })
@@ -144,10 +170,26 @@ describe('InsertProductsInBagUseCase', () => {
     await bagRepository.create({ client_id })
 
     await expect(() =>
-      sut.execute({ client_id, product_list: [] }),
+      sut.execute({ user_id, client_id, product_list: [] }),
     ).rejects.toBeInstanceOf(EmptyProductListError)
 
     expect(bagProductsRepository.createManyCalls).toBe(0)
+    expect(bagProductsRepository.bagProducts).toHaveLength(0)
+  })
+  it('rejects a product of another tenant with ProductNotFoundError', async () => {
+    const client_id = randomUUID()
+    await bagRepository.create({ client_id })
+    const own = await createSoldProduct()
+    const foreign = await createSoldProduct(true, randomUUID())
+
+    await expect(() =>
+      sut.execute({ user_id, client_id, product_list: [own.id, foreign.id] }),
+    ).rejects.toBeInstanceOf(ProductNotFoundError)
+
+    await expect(() =>
+      sut.execute({ user_id, client_id, product_list: [foreign.id] }),
+    ).rejects.toThrowError('Product not found')
+
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
   })
 })
