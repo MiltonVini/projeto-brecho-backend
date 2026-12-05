@@ -77,6 +77,7 @@ describe('UpdateClientUseCase', () => {
   it('rejects a client of another tenant and keeps it unchanged', async () => {
     const otherTenant = randomUUID()
     const foreign = await createClient(otherTenant)
+    const snapshot = { ...foreign }
 
     await expect(() =>
       sut.execute({ id: foreign.id, user_id, name: 'Invasora' }),
@@ -88,6 +89,6 @@ describe('UpdateClientUseCase', () => {
 
     const stored = await clientRepository.findById(foreign.id, otherTenant)
 
-    expect(stored).toEqual(foreign)
+    expect(stored).toEqual(snapshot)
   })
 })
