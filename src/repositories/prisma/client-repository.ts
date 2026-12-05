@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { IClientRepository } from '../i-client-repository'
+import { ClientUpdateInput, IClientRepository } from '../i-client-repository'
 import { prisma } from '@/lib/prisma'
 
 export class PrismaClientRepository implements IClientRepository {
@@ -12,6 +12,24 @@ export class PrismaClientRepository implements IClientRepository {
       },
     })
     return client
+  }
+
+  async update(data: ClientUpdateInput) {
+    await prisma.clients.update({
+      where: { id: data.id },
+      data: {
+        name: data.name,
+        instagram_name: data.instagram_name,
+        email: data.email,
+      },
+    })
+  }
+
+  async softDelete(id: string) {
+    await prisma.clients.update({
+      where: { id },
+      data: { deleted_at: new Date() },
+    })
   }
 
   async findClient(email: string) {
@@ -35,7 +53,9 @@ export class PrismaClientRepository implements IClientRepository {
   }
 
   async findAll() {
-    const clients = await prisma.clients.findMany()
+    const clients = await prisma.clients.findMany({
+      where: { deleted_at: null },
+    })
 
     return clients
   }

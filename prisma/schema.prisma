@@ -30,6 +30,7 @@ model Clients {
   name String
   instagram_name String
   email String
+  deleted_at DateTime?
   bag Bags[]
 
   @@map("clients")
@@ -45,6 +46,7 @@ model Product {
   is_sold Boolean @default(false)
   created_at DateTime @default(now())
   updated_at DateTime? @default(now())
+  deleted_at DateTime?
   Sales Sales[]
   BagProducts BagProducts[]
 

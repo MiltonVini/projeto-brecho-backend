@@ -25,19 +25,11 @@ export async function getProductDetaisController(
     return reply.status(200).send(product)
   } catch (error) {
     if (error instanceof ProductNotFoundError) {
-      return reply.status(409).send({
+      return reply.status(404).send({
         message: error.message,
       })
     }
 
-    if (error instanceof Error) {
-      return reply.status(400).send({
-        message: error.message,
-      })
-    }
-
-    return reply.status(500).send({
-      message: 'Internal Server Error',
-    })
+    throw error
   }
 }

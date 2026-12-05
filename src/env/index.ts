@@ -6,6 +6,16 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3333),
   JWT_SECRET: z.string(),
   EXPIRES_IN: z.string(),
+  // Lista separada por vírgula; permite liberar a URL do deploy sem mexer no código
+  CORS_ORIGINS: z
+    .string()
+    .default('http://127.0.0.1:5173,https://www.unusualshop.com.br')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    ),
 })
 
 const _env = envSchema.safeParse(process.env)

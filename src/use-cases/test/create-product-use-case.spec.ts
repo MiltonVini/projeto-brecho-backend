@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { StockType } from '@prisma/client'
 import { InMemoryProductRepository } from '@/repositories/in-memory/in-memory-products-repository'
 import { CreateProductUseCase } from '../create-product'
+import { InvalidStockError } from '../errors/invalid-stock-error'
 
 let productRepository: InMemoryProductRepository
 let sut: CreateProductUseCase // System Under Test
@@ -38,5 +39,20 @@ describe('CreateProductUseCase', () => {
 
     expect(product.stock).toBe(1)
     expect(product.stock_type).toBe(StockType.single)
+  })
+
+  it('rejects a negative stock on creation', async () => {
+    await expect(() =>
+      sut.execute({
+        description: 'Camiseta Azul',
+        price: 100,
+        cost: 50,
+        stock: -5,
+        stock_type: StockType.multiple,
+      }),
+    ).rejects.toBeInstanceOf(InvalidStockError)
+
+    const products = await productRepository.findAll({})
+    expect(products).toHaveLength(0)
   })
 })
