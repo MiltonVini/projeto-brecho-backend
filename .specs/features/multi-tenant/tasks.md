@@ -189,7 +189,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T6: Criar sacola só para cliente da loja
+### T6: ✅ Criar sacola só para cliente da loja
 
 **What**: `CreateBagUseCase` recebe `IClientRepository`; cliente ausente, de outra loja ou excluído → `ClientNotFoundError` antes de criar; grava `user_id`; o controller mapeia 404.
 **Where**: `src/use-cases/create-bag-use-case.ts` (+ controller, spec)
@@ -199,10 +199,10 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Sacola criada guarda o `user_id` informado
-- [ ] `client_id` de outra loja → `ClientNotFoundError`, e nenhuma sacola nova é criada
-- [ ] A regra de uma sacola ativa por cliente continua testada
-- [ ] Gate rápido passa
+- [x] Sacola criada guarda o `user_id` informado
+- [x] `client_id` de outra loja → `ClientNotFoundError`, e nenhuma sacola nova é criada
+- [x] A regra de uma sacola ativa por cliente continua testada
+- [x] Gate rápido passa
 
 **Tests**: unit
 **Gate**: quick

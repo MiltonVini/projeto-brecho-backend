@@ -154,7 +154,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1, T3, T4) |
+| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1, T3, T4, T6) |
 | TEN-02 | P1: Dados isolados por loja | Implementing | Implemented (T2) |
 | TEN-03 | P1: Dados isolados por loja | Implementing | Implemented (T3) |
 | TEN-04 | P1: Dados isolados por loja | Implementing | Implemented (T4) |
@@ -165,8 +165,8 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-09 | P1: Dados isolados por loja | Design | Pending |
 | TEN-10 | P1: Dados isolados por loja | Design | Pending |
 | TEN-11 | P1: Dados isolados por loja | Implementing | Implemented (T5) |
-| TEN-12 | P1: Operações compostas não cruzam lojas | Design | Pending |
-| TEN-13 | P1: Operações compostas não cruzam lojas | Design | Pending |
+| TEN-12 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T6) |
+| TEN-13 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T6) |
 | TEN-14 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
 | TEN-15 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
 | TEN-16 | P1: Operações compostas não cruzam lojas | Design | Pending |
