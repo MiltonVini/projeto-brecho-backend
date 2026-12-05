@@ -1,6 +1,6 @@
 # multi-tenant proofs
 
-**HEAD**: 31ae9c3
+**HEAD**: 4895623
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 46 pass, 0 fail
