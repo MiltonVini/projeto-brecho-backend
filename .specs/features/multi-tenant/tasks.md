@@ -230,7 +230,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T8: Inserção em sacola só com cliente da loja
+### T8: ✅ Inserção em sacola só com cliente da loja
 
 **What**: `InsertProductsInBagUseCase` recebe `IClientRepository` e checa o cliente antes da sacola ativa; o controller mapeia `ClientNotFoundError` → 404.
 **Where**: `src/use-cases/insert-products-bag.ts` (+ controller, spec)
@@ -240,9 +240,9 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] `client_id` de outra loja → `ClientNotFoundError` (e não mais 409 "no active bag")
-- [ ] Recusa por cliente ou produto de outra loja não grava nada em `bag_products`
-- [ ] Gate rápido passa
+- [x] `client_id` de outra loja → `ClientNotFoundError` (e não mais 409 "no active bag")
+- [x] Recusa por cliente ou produto de outra loja não grava nada em `bag_products`
+- [x] Gate rápido passa
 
 **Tests**: unit
 **Gate**: quick

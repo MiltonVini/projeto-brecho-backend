@@ -171,8 +171,8 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-15 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
 | TEN-16 | P1: Operações compostas não cruzam lojas | Design | Pending |
 | TEN-17 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
-| TEN-18 | P1: Operações compostas não cruzam lojas | Design | Pending |
-| TEN-19 | P1: Operações compostas não cruzam lojas | Design | Pending |
+| TEN-18 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T8) |
+| TEN-19 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T8) |
 | TEN-20 | P1: Unicidade e numeração por loja | Design | Pending |
 | TEN-21 | P1: Unicidade e numeração por loja | Design | Pending |
 | TEN-22 | P1: Unicidade e numeração por loja | Implementing | Implemented (T3) |

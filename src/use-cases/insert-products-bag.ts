@@ -1,5 +1,7 @@
 import { IBagProductsRepository } from '@/repositories/i-bag-products'
 import { IBagRepository } from '@/repositories/i-bag-repository'
+import { IClientRepository } from '@/repositories/i-client-repository'
+import { ClientNotFoundError } from './errors/client-not-found-error'
 import { IProductRepository } from '@/repositories/i-products-repository'
 import { ProductNotSold } from './errors/product-not-sold-error'
 import { ClientHasNoActiveBagError } from './errors/client-has-no-active-bag-error'
@@ -17,15 +19,27 @@ export class InsertProductsInBagUseCase {
     private bagRepository: IBagRepository,
     private bagProductsRepository: IBagProductsRepository,
     private productRepository: IProductRepository,
+    private clientRepository: IClientRepository,
   ) {
     this.bagRepository = bagRepository
     this.bagProductsRepository = bagProductsRepository
     this.productRepository = productRepository
+    this.clientRepository = clientRepository
   }
 
   async execute(data: inserProductsInBagRequest) {
     if (data.product_list.length === 0) {
       throw new EmptyProductListError()
+    }
+
+    // cliente de outra loja responde como inexistente, nao como sem sacola ativa
+    const client = await this.clientRepository.findById(
+      data.client_id,
+      data.user_id,
+    )
+
+    if (!client) {
+      throw new ClientNotFoundError()
     }
 
     const clientActiveBag = await this.bagRepository.findActiveBagByClientId(
