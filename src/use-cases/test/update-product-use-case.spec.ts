@@ -56,7 +56,11 @@ describe('UpdateProductUseCase', () => {
 
   it('rejects a price change on a sold product', async () => {
     const product = await createProduct()
-    await salesRepository.insert({ sale_id: 1n, product_id: product.id })
+    await salesRepository.insert({
+      sale_id: 1n,
+      product_id: product.id,
+      user_id,
+    })
 
     await expect(() =>
       sut.execute({ id: product.id, user_id, price: 300 }),
@@ -68,7 +72,11 @@ describe('UpdateProductUseCase', () => {
 
   it('updates the description of a sold product', async () => {
     const product = await createProduct()
-    await salesRepository.insert({ sale_id: 1n, product_id: product.id })
+    await salesRepository.insert({
+      sale_id: 1n,
+      product_id: product.id,
+      user_id,
+    })
 
     const updated = await sut.execute({
       id: product.id,
@@ -128,11 +136,14 @@ describe('UpdateProductUseCase', () => {
       user_id,
     })
 
-    productRepository.applySaleUpdate({
-      id: product.id,
-      stock: 0,
-      is_sold: true,
-    })
+    productRepository.applySaleUpdate(
+      {
+        id: product.id,
+        stock: 0,
+        is_sold: true,
+      },
+      user_id,
+    )
 
     const updated = await sut.execute({ id: product.id, user_id, stock: 5 })
 

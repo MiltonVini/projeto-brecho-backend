@@ -41,11 +41,14 @@ async function createSoldProduct(sold = true, owner = user_id) {
   })
 
   if (sold) {
-    productRepository.applySaleUpdate({
-      id: product.id,
-      stock: 1,
-      is_sold: true,
-    })
+    productRepository.applySaleUpdate(
+      {
+        id: product.id,
+        stock: 1,
+        is_sold: true,
+      },
+      owner,
+    )
   }
 
   return product
@@ -76,11 +79,14 @@ describe('InsertProductsInBagUseCase', () => {
       stock_type: StockType.single,
       user_id,
     })
-    productRepository.applySaleUpdate({
-      id: product.id,
-      stock: 1,
-      is_sold: true,
-    })
+    productRepository.applySaleUpdate(
+      {
+        id: product.id,
+        stock: 1,
+        is_sold: true,
+      },
+      user_id,
+    )
 
     await expect(() =>
       sut.execute({
@@ -109,11 +115,14 @@ describe('InsertProductsInBagUseCase', () => {
       stock_type: StockType.single,
       user_id,
     })
-    productRepository.applySaleUpdate({
-      id: product.id,
-      stock: 1,
-      is_sold: true,
-    })
+    productRepository.applySaleUpdate(
+      {
+        id: product.id,
+        stock: 1,
+        is_sold: true,
+      },
+      user_id,
+    )
 
     await expect(() =>
       sut.execute({

@@ -204,4 +204,58 @@ describe('InsertSalesUseCase', () => {
       await productRepository.findById(foreignMultiple.id, otherTenant),
     ).toEqual(snapshot[2])
   })
+  it('stores the tenant user_id on every sale row', async () => {
+    const first = await createProduct(StockType.single, 1)
+    const second = await createProduct(StockType.multiple, 2)
+
+    await sut.execute({ user_id, product_list: [first.id, second.id] })
+
+    expect(salesRepository.sales).toHaveLength(2)
+    expect(salesRepository.sales.map((sale) => sale.user_id)).toEqual([
+      user_id,
+      user_id,
+    ])
+  })
+
+  it('starts sale_id at 1 for a tenant with no sales', async () => {
+    const otherTenant = randomUUID()
+    const foreign = await createProduct(StockType.multiple, 10, otherTenant)
+    await salesRepository.insert({
+      sale_id: 41n,
+      product_id: foreign.id,
+      user_id: otherTenant,
+    })
+    const product = await createProduct(StockType.single, 1)
+
+    await sut.execute({ user_id, product_list: [product.id] })
+
+    const own = salesRepository.sales.filter((s) => s.user_id === user_id)
+    expect(own).toHaveLength(1)
+    expect(own[0].sale_id).toBe(1n)
+  })
+
+  it('increments sale_id from the highest sale of the same tenant', async () => {
+    const otherTenant = randomUUID()
+    const foreign = await createProduct(StockType.multiple, 10, otherTenant)
+    const product = await createProduct(StockType.multiple, 10)
+
+    await salesRepository.insert({
+      sale_id: 7n,
+      product_id: product.id,
+      user_id,
+    })
+    await salesRepository.insert({
+      sale_id: 99n,
+      product_id: foreign.id,
+      user_id: otherTenant,
+    })
+
+    await sut.execute({ user_id, product_list: [product.id, product.id] })
+
+    const created = salesRepository.sales.filter(
+      (s) => s.user_id === user_id && s.sale_id !== 7n,
+    )
+    expect(created).toHaveLength(2)
+    expect(created.every((s) => s.sale_id === 8n)).toBe(true)
+  })
 })

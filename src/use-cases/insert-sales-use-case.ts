@@ -40,7 +40,7 @@ export class InsertSalesUseCase {
     )
 
     // Cada linha de uma mesma transacao compartilha o sale_id
-    const lastSaleId = await this.salesRepository.getLastSaleId()
+    const lastSaleId = await this.salesRepository.getLastSaleId(data.user_id)
     const sale_id = lastSaleId ? lastSaleId + 1n : 1n
 
     const rows: ISaleEffect['rows'] = []
@@ -102,6 +102,7 @@ export class InsertSalesUseCase {
     }
 
     await this.salesRepository.insertTransaction({
+      user_id: data.user_id,
       rows,
       updates: [...updates.values()],
     })

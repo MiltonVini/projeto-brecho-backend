@@ -252,7 +252,7 @@ T9 → T10 → T11 → T12
 
 #### Phase 4 tasks
 
-### T9: Vendas com escopo de loja e `sale_id` por loja
+### T9: ✅ Vendas com escopo de loja e `sale_id` por loja
 
 **What**: `ISalesRepository` com `user_id` (`ISaleEffect.user_id`, `insert`, `getLastSaleId(user_id)`, `findSalesByBag(bag_id, user_id)`); `InsertSalesUseCase` grava `user_id` e numera por loja; remover `IBagProductsRepository.create`.
 **Where**: `src/repositories/i-sales-repository.ts` (+ prisma, in-memory, use case, spec)
@@ -262,10 +262,10 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Linhas de venda guardam o `user_id` informado
-- [ ] Primeira venda de uma loja recebe `sale_id` 1 mesmo com vendas de outra loja
-- [ ] Próxima venda = maior `sale_id` da loja + 1
-- [ ] Build completo passa (`tsc` volta a ficar verde aqui)
+- [x] Linhas de venda guardam o `user_id` informado
+- [x] Primeira venda de uma loja recebe `sale_id` 1 mesmo com vendas de outra loja
+- [x] Próxima venda = maior `sale_id` da loja + 1
+- [x] Build completo passa (`tsc` volta a ficar verde aqui)
 
 **Tests**: unit
 **Gate**: build

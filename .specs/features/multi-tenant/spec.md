@@ -154,7 +154,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1, T3, T4, T6) |
+| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1, T3, T4, T6, T9) |
 | TEN-02 | P1: Dados isolados por loja | Implementing | Implemented (T2) |
 | TEN-03 | P1: Dados isolados por loja | Implementing | Implemented (T3) |
 | TEN-04 | P1: Dados isolados por loja | Implementing | Implemented (T4) |
@@ -173,8 +173,8 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-17 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T4) |
 | TEN-18 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T8) |
 | TEN-19 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T8) |
-| TEN-20 | P1: Unicidade e numeração por loja | Design | Pending |
-| TEN-21 | P1: Unicidade e numeração por loja | Design | Pending |
+| TEN-20 | P1: Unicidade e numeração por loja | Implementing | Implemented (T9) |
+| TEN-21 | P1: Unicidade e numeração por loja | Implementing | Implemented (T9) |
 | TEN-22 | P1: Unicidade e numeração por loja | Implementing | Implemented (T3) |
 | TEN-23 | P1: Unicidade e numeração por loja | Implementing | Implemented (T3) |
 | TEN-24 | P1: Identidade do tenant vem do token | Implementing | Implemented (T2) |

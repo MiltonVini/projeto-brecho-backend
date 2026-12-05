@@ -72,8 +72,10 @@ export class InMemoryProductRepository implements IProductRepository {
   }
 
   // espelha o efeito que o repositorio Prisma aplica dentro da transacao
-  applySaleUpdate(update: IProductSaleUpdate) {
-    const index = this.products.findIndex((p) => p.id === update.id)
+  applySaleUpdate(update: IProductSaleUpdate, user_id: string) {
+    const index = this.products.findIndex(
+      (p) => p.id === update.id && p.user_id === user_id,
+    )
 
     if (index >= 0) {
       this.products[index] = {
