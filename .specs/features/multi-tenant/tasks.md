@@ -450,7 +450,7 @@ Proof: run unit | ✓ api contract routes > registers every route of the api con
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Verifier round 1 at `5243f36` (screens sub-agent not needed: no criterion cites a capture)
+**Dispatched:** Verifier round 1 at `5243f36` - returned (FAIL, 5 findings) (screens sub-agent not needed: no criterion cites a capture)
 **Walked:** none
 
 ---
