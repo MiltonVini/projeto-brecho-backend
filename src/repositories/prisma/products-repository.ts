@@ -1,6 +1,9 @@
 import { Prisma } from '@prisma/client'
-import { IProductRepository, IProductFindInput } from '../i-products-repository'
-import { ProductUpdateInput } from '../i-users-repository'
+import {
+  IProductRepository,
+  IProductFindInput,
+  ProductUpdateInput,
+} from '../i-products-repository'
 import { prisma } from '@/lib/prisma'
 
 export class PrismaProductRepository implements IProductRepository {
@@ -18,9 +21,19 @@ export class PrismaProductRepository implements IProductRepository {
     return product
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async update(data: ProductUpdateInput): Promise<void> {
-    throw new Error('Method not implemented.')
+    await prisma.product.update({
+      where: { id: data.id },
+      data: {
+        description: data.description,
+        price: data.price,
+        cost: data.cost,
+        stock: data.stock,
+        stock_type: data.stock_type,
+        is_sold: data.is_sold,
+        updated_at: data.updated_at,
+      },
+    })
   }
 
   async findById(id: string) {
@@ -30,6 +43,17 @@ export class PrismaProductRepository implements IProductRepository {
       },
     })
     return product
+  }
+
+  async findManyByIds(ids: string[]) {
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: ids },
+        deleted_at: null,
+      },
+    })
+
+    return products
   }
 
   async findProductStockType(id: string) {
@@ -53,10 +77,21 @@ export class PrismaProductRepository implements IProductRepository {
     })
   }
 
+  async softDelete(id: string) {
+    await prisma.product.update({
+      where: { id },
+      data: { deleted_at: new Date() },
+    })
+  }
+
   async findAll(data: IProductFindInput) {
     const products = await prisma.product.findMany({
       where: {
         is_sold: data.is_sold,
+        deleted_at: null,
+        description: data.search
+          ? { contains: data.search, mode: 'insensitive' }
+          : undefined,
       },
     })
     return products

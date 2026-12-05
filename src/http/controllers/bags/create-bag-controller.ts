@@ -32,6 +32,8 @@ export async function createBagController(
         message: error.message,
       })
     }
+
+    throw error
   }
 
   return reply.status(201).send()

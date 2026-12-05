@@ -1,5 +1,6 @@
 import { IProductRepository } from '@/repositories/i-products-repository'
 import { Product, StockType } from '@prisma/client'
+import { InvalidStockError } from './errors/invalid-stock-error'
 
 interface ProductUseCaseRequest {
   description: string
@@ -19,6 +20,10 @@ export class CreateProductUseCase {
   }
 
   async execute(data: ProductUseCaseRequest): Promise<ProductUseCaseResponse> {
+    if (data.stock !== undefined && data.stock < 0) {
+      throw new InvalidStockError()
+    }
+
     const product = await this.productRepository.create({
       description: data.description,
       price: data.price,
