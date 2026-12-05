@@ -273,7 +273,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T10: Vendas de sacola só da loja
+### T10: ✅ Vendas de sacola só da loja
 
 **What**: `GetSalesByBagUseCase` recebe `IBagRepository` e checa a sacola → `BagNotFoundError`; o controller troca o `catch` genérico (400) por 404 e relança o resto.
 **Where**: `src/use-cases/get-sales-by-bag-use-case.ts` (+ controller, spec novo)
@@ -283,9 +283,9 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] `bag_id` de outra loja → `BagNotFoundError`
-- [ ] Sacola da loja → devolve as vendas dela
-- [ ] Gate rápido passa
+- [x] `bag_id` de outra loja → `BagNotFoundError`
+- [x] Sacola da loja → devolve as vendas dela
+- [x] Gate rápido passa
 
 **Tests**: unit
 **Gate**: quick
