@@ -167,7 +167,7 @@ T9 → T10 → T11 → T12
 
 #### Phase 3 tasks
 
-### T5: Sacolas com escopo de loja e `BagNotFoundError`
+### T5: ✅ Sacolas com escopo de loja e `BagNotFoundError`
 
 **What**: `IBagRepository` com `user_id` (o `$queryRaw` ganha `AND b.user_id = ${user_id}`); criar `BagNotFoundError`; `GetBags`, `GetBagDetails` e `UpdateDeliveredBag` recebem `user_id`, e os dois últimos lançam `BagNotFoundError`; os demais callers (`CreateBag`, `DeleteClient`, `InsertProductsInBag`, `GetActiveClientBag`) passam `user_id`; os controllers `get-bag-details` e `update-delivered-bag` trocam o `catch` genérico por 404 `BagNotFoundError` e relançam o resto.
 **Where**: `src/repositories/i-bag-repository.ts` (+ prisma, in-memory, erro, use cases, controllers, specs)
@@ -177,11 +177,11 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Listagem de sacolas só da loja; loja nova recebe lista vazia
-- [ ] Detalhe de sacola de outra loja → `BagNotFoundError` ("Bag not found")
-- [ ] Entrega de sacola de outra loja → `BagNotFoundError`, com `is_delivered` e `delivered_at` inalterados
-- [ ] Specs novos `get-all-bags`, `get-bag-details` e `update-delivered-bag` criados
-- [ ] Gate rápido passa, sem nenhum teste removido
+- [x] Listagem de sacolas só da loja; loja nova recebe lista vazia
+- [x] Detalhe de sacola de outra loja → `BagNotFoundError` ("Bag not found")
+- [x] Entrega de sacola de outra loja → `BagNotFoundError`, com `is_delivered` e `delivered_at` inalterados
+- [x] Specs novos `get-all-bags`, `get-bag-details` e `update-delivered-bag` criados
+- [x] Gate rápido passa, sem nenhum teste removido
 
 **Tests**: unit
 **Gate**: quick

@@ -19,7 +19,7 @@ export async function createBagController(
     const bagRepository = new PrismaBagRepository()
     const bagUsecase = new CreateBagUseCase(bagRepository)
 
-    await bagUsecase.execute(data)
+    await bagUsecase.execute({ ...data, user_id: request.user_id })
   } catch (error) {
     if (error instanceof ClientAreadyHaveActiveBag) {
       return reply.status(409).send({

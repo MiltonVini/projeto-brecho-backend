@@ -110,7 +110,7 @@ describe('InsertProductsInBagUseCase', () => {
 
   it('rejects when a product in the list does not exist', async () => {
     const client_id = randomUUID()
-    await bagRepository.create({ client_id })
+    await bagRepository.create({ client_id, user_id })
     const product = await createSoldProduct()
 
     await expect(() =>
@@ -134,7 +134,7 @@ describe('InsertProductsInBagUseCase', () => {
 
   it('creates no bag product when a product in the list is not sold', async () => {
     const client_id = randomUUID()
-    await bagRepository.create({ client_id })
+    await bagRepository.create({ client_id, user_id })
     const sold = await createSoldProduct()
     const notSold = await createSoldProduct(false)
 
@@ -147,7 +147,7 @@ describe('InsertProductsInBagUseCase', () => {
 
   it('persists every product in a single call', async () => {
     const client_id = randomUUID()
-    const bag = await bagRepository.create({ client_id })
+    const bag = await bagRepository.create({ client_id, user_id })
     const first = await createSoldProduct()
     const second = await createSoldProduct()
     const third = await createSoldProduct()
@@ -167,7 +167,7 @@ describe('InsertProductsInBagUseCase', () => {
 
   it('rejects an empty product list', async () => {
     const client_id = randomUUID()
-    await bagRepository.create({ client_id })
+    await bagRepository.create({ client_id, user_id })
 
     await expect(() =>
       sut.execute({ user_id, client_id, product_list: [] }),
@@ -178,7 +178,7 @@ describe('InsertProductsInBagUseCase', () => {
   })
   it('rejects a product of another tenant with ProductNotFoundError', async () => {
     const client_id = randomUUID()
-    await bagRepository.create({ client_id })
+    await bagRepository.create({ client_id, user_id })
     const own = await createSoldProduct()
     const foreign = await createSoldProduct(true, randomUUID())
 

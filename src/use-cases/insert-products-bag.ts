@@ -30,6 +30,7 @@ export class InsertProductsInBagUseCase {
 
     const clientActiveBag = await this.bagRepository.findActiveBagByClientId(
       data.client_id,
+      data.user_id,
     )
 
     if (!clientActiveBag) {

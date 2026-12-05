@@ -42,7 +42,7 @@ describe('DeleteClientUseCase', () => {
 
   it('rejects deleting a client with an active bag', async () => {
     const client = await createClient()
-    await bagRepository.create({ client_id: client.id })
+    await bagRepository.create({ client_id: client.id, user_id })
 
     await expect(() =>
       sut.execute({ id: client.id, user_id }),

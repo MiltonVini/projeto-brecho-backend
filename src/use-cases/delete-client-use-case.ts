@@ -24,7 +24,10 @@ export class DeleteClientUseCase {
       throw new ClientNotFoundError()
     }
 
-    const activeBag = await this.bagRepository.findActiveBagByClientId(id)
+    const activeBag = await this.bagRepository.findActiveBagByClientId(
+      id,
+      user_id,
+    )
 
     if (activeBag) {
       throw new ClientHasActiveBagError()

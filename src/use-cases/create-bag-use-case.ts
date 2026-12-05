@@ -3,6 +3,7 @@ import { ClientAreadyHaveActiveBag } from './errors/client-already-have-active-b
 
 interface BagUseCaseRequest {
   client_id: string
+  user_id: string
 }
 
 export class CreateBagUseCase {
@@ -12,7 +13,10 @@ export class CreateBagUseCase {
 
   async execute(data: BagUseCaseRequest) {
     const doesClientAlreadyHaveActiveBag =
-      await this.bagRepository.findActiveBagByClientId(data.client_id)
+      await this.bagRepository.findActiveBagByClientId(
+        data.client_id,
+        data.user_id,
+      )
 
     if (doesClientAlreadyHaveActiveBag) {
       throw new ClientAreadyHaveActiveBag()
@@ -20,6 +24,7 @@ export class CreateBagUseCase {
 
     await this.bagRepository.create({
       client_id: data.client_id,
+      user_id: data.user_id,
     })
   }
 }

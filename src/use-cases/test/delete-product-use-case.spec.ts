@@ -43,16 +43,19 @@ describe('DeleteProductUseCase', () => {
     const first = await createProduct(180)
     const second = await createProduct(90)
 
-    const bag = await bagRepository.create({ client_id: randomUUID() })
+    const bag = await bagRepository.create({
+      client_id: randomUUID(),
+      user_id,
+    })
     bagRepository.addSale(bag.id, first.id, 180, user_id)
     bagRepository.addSale(bag.id, second.id, 90, user_id)
 
-    const before = await bagRepository.findById(bag.id)
+    const before = await bagRepository.findById(bag.id, user_id)
     expect(before?.total_amount).toBe(270)
 
     await sut.execute({ id: second.id, user_id })
 
-    const after = await bagRepository.findById(bag.id)
+    const after = await bagRepository.findById(bag.id, user_id)
     expect(after?.total_amount).toBe(270)
   })
 

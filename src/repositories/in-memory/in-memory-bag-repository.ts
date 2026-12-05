@@ -30,22 +30,26 @@ export class InMemoryBagRepository implements IBagRepository {
       created_at: new Date(),
       is_delivered: false,
       delivered_at: null,
+      user_id: data.user_id,
     }
 
     this.bags.push(bag)
     return bag
   }
 
-  async findActiveBagByClientId(id: string) {
+  async findActiveBagByClientId(id: string, user_id: string) {
     return (
       this.bags.find(
-        (bag) => bag.client_id === id && bag.is_delivered === false,
+        (bag) =>
+          bag.client_id === id &&
+          bag.user_id === user_id &&
+          bag.is_delivered === false,
       ) ?? null
     )
   }
 
-  async findById(id: string) {
-    const bag = this.bags.find((b) => b.id === id)
+  async findById(id: string, user_id: string) {
+    const bag = this.bags.find((b) => b.id === id && b.user_id === user_id)
     if (!bag) return null
 
     const salesForBag = this.sales.filter((s) => s.bag_id === bag.id)
@@ -75,8 +79,8 @@ export class InMemoryBagRepository implements IBagRepository {
     return bagOutput
   }
 
-  async updateToDelivered(id: string) {
-    const bag = this.bags.find((b) => b.id === id)
+  async updateToDelivered(id: string, user_id: string) {
+    const bag = this.bags.find((b) => b.id === id && b.user_id === user_id)
     if (!bag) throw new Error('Bag not found')
 
     bag.is_delivered = true
@@ -86,20 +90,28 @@ export class InMemoryBagRepository implements IBagRepository {
   }
 
   async findAll(data: IbagFindInput) {
-    return this.bags
-      .filter((b) => b.is_delivered === data.is_delivered)
-      .map((bag) => ({
-        id: bag.id,
-        created_at: bag.created_at,
-        is_delivered: bag.is_delivered,
-        delivered_at: bag.delivered_at,
-        client: {
-          id: bag.client_id,
-          name: `Client-${bag.client_id}`, // mock
-          instagram_name: `@mock_${bag.client_id}`, // mock
-        },
-      }))
-      .sort((a, b) => b.created_at.getTime() - a.created_at.getTime())
+    return (
+      this.bags
+        // is_delivered indefinido significa sem filtro, como no Prisma
+        .filter(
+          (b) =>
+            b.user_id === data.user_id &&
+            (data.is_delivered === undefined ||
+              b.is_delivered === data.is_delivered),
+        )
+        .map((bag) => ({
+          id: bag.id,
+          created_at: bag.created_at,
+          is_delivered: bag.is_delivered,
+          delivered_at: bag.delivered_at,
+          client: {
+            id: bag.client_id,
+            name: `Client-${bag.client_id}`, // mock
+            instagram_name: `@mock_${bag.client_id}`, // mock
+          },
+        }))
+        .sort((a, b) => b.created_at.getTime() - a.created_at.getTime())
+    )
   }
 
   /**

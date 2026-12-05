@@ -17,7 +17,10 @@ export async function getClientActiveBagController(
   const useCase = new GetActiveClientBagUseCase(bagsRepository)
 
   try {
-    const bag = await useCase.execute(client_id)
+    const bag = await useCase.execute({
+      client_id,
+      user_id: request.user_id,
+    })
 
     return reply.status(200).send(bag)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

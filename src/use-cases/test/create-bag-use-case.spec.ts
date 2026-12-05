@@ -6,19 +6,24 @@ import { randomUUID } from 'crypto'
 
 let bagRepository: InMemoryBagRepository
 let createBagUseCase: CreateBagUseCase
+let user_id: string
 
 describe('CreateBagUseCase', () => {
   beforeEach(() => {
     bagRepository = new InMemoryBagRepository()
     createBagUseCase = new CreateBagUseCase(bagRepository)
+    user_id = randomUUID()
   })
 
   it('should create a new bag if client does not have an active bag', async () => {
     const client_id = randomUUID()
 
-    await createBagUseCase.execute({ client_id })
+    await createBagUseCase.execute({ client_id, user_id })
 
-    const activeBag = await bagRepository.findActiveBagByClientId(client_id)
+    const activeBag = await bagRepository.findActiveBagByClientId(
+      client_id,
+      user_id,
+    )
     expect(activeBag).toBeDefined()
     expect(activeBag?.client_id).toBe(client_id)
     expect(activeBag?.is_delivered).toBe(false)
@@ -28,10 +33,10 @@ describe('CreateBagUseCase', () => {
     const client_id = randomUUID()
 
     // cria uma bag ativa manualmente
-    await bagRepository.create({ client_id })
+    await bagRepository.create({ client_id, user_id })
 
     await expect(() =>
-      createBagUseCase.execute({ client_id }),
+      createBagUseCase.execute({ client_id, user_id }),
     ).rejects.toBeInstanceOf(ClientAreadyHaveActiveBag)
   })
 })
