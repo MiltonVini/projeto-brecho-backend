@@ -210,7 +210,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T7: Sacola ativa só de cliente da loja
+### T7: ✅ Sacola ativa só de cliente da loja
 
 **What**: `GetActiveClientBagUseCase` recebe `IClientRepository`; cliente de outra loja → `ClientNotFoundError`; o controller mapeia 404.
 **Where**: `src/use-cases/get-client-active-bag-use-case.ts` (+ controller, spec novo)
@@ -220,9 +220,9 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Cliente de outra loja → `ClientNotFoundError`
-- [ ] Cliente da loja com sacola ativa → a sacola é devolvida
-- [ ] Gate rápido passa
+- [x] Cliente de outra loja → `ClientNotFoundError`
+- [x] Cliente da loja com sacola ativa → a sacola é devolvida
+- [x] Gate rápido passa
 
 **Tests**: unit
 **Gate**: quick

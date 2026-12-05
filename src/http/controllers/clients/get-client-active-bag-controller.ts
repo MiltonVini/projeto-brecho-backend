@@ -1,4 +1,6 @@
 import { PrismaBagRepository } from '@/repositories/prisma/bag-repository'
+import { PrismaClientRepository } from '@/repositories/prisma/client-repository'
+import { ClientNotFoundError } from '@/use-cases/errors/client-not-found-error'
 import { GetActiveClientBagUseCase } from '@/use-cases/get-client-active-bag-use-case'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -14,7 +16,11 @@ export async function getClientActiveBagController(
   const { client_id } = getClientActiveBagsParamsSchema.parse(request.params)
 
   const bagsRepository = new PrismaBagRepository()
-  const useCase = new GetActiveClientBagUseCase(bagsRepository)
+  const clientRepository = new PrismaClientRepository()
+  const useCase = new GetActiveClientBagUseCase(
+    bagsRepository,
+    clientRepository,
+  )
 
   try {
     const bag = await useCase.execute({
@@ -23,10 +29,11 @@ export async function getClientActiveBagController(
     })
 
     return reply.status(200).send(bag)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return reply.status(409).send({
-      message: error.message,
-    })
+  } catch (error) {
+    if (error instanceof ClientNotFoundError) {
+      return reply.status(404).send({ message: error.message })
+    }
+
+    throw error
   }
 }

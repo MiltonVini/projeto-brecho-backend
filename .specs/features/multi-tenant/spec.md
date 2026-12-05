@@ -163,7 +163,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-07 | P1: Dados isolados por loja | Implementing | Implemented (T4) |
 | TEN-08 | P1: Dados isolados por loja | Implementing | Implemented (T5) |
 | TEN-09 | P1: Dados isolados por loja | Design | Pending |
-| TEN-10 | P1: Dados isolados por loja | Design | Pending |
+| TEN-10 | P1: Dados isolados por loja | Implementing | Implemented (T7) |
 | TEN-11 | P1: Dados isolados por loja | Implementing | Implemented (T5) |
 | TEN-12 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T6) |
 | TEN-13 | P1: Operações compostas não cruzam lojas | Implementing | Implemented (T6) |
