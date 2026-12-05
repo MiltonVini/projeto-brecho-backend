@@ -30,8 +30,10 @@ Consumido por `/home/milton/projeto-brecho-frontend` via `src/lib/axios.ts` (`VI
 - Campos em **`snake_case`** (`client_id`, `is_delivered`, `delivered_at`, `instagram_name`, `total_amount`). O frontend tipa exatamente assim em `src/contexts/bagContext.tsx` e `src/providers/bagProvider.tsx`.
 - `POST` de criação → `201` sem corpo.
 - Erro de validação (Zod) → `400 { message: 'Validation error.', issues }`.
-- Conflito de regra de negócio → `409 { message }` (ex.: cliente já tem bag ativa, produto não vendido).
-- Não autenticado → `401 { message: 'Invalid token' }`.
+- Conflito de regra de negócio → `409 { message }` (ex.: cliente já tem bag ativa, produto não vendido, e-mail de cliente já usado na loja).
+- Recurso inexistente, excluído logicamente ou de outra loja → `404 { message }` (`'Client not found'`, `'Product not found'`, `'Bag not found'`). Nunca revelar que o ID existe em outra loja.
+- Não autenticado, ou token sem `sub` texto → `401 { message: 'Invalid token' }`.
+- **Multi-tenant (AD-004):** o tenant é o `sub` do JWT, exposto como `request.user_id`. Nenhuma rota aceita `user_id` no corpo, query ou params. As respostas incluem `user_id` como campo aditivo.
 
 ## CORS
 
