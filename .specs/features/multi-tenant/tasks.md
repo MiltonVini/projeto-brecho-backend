@@ -460,6 +460,9 @@ Proof: run unit | ✓ CreateBagUseCase > rejects a deleted client of the tenant 
 **C42** - Token com `sub` numérico ou vazio responde 401 "Invalid token" (TEN-24, AC 1)
 Proof: run unit | ✓ ensureAuthenticated > responds 401 when the token sub is not a non-empty string
 
+**C43** - Cada `POST` do contrato exige exatamente os campos de corpo do contrato (TEN-26, AC 3)
+Proof: run unit | ✓ api contract routes > requires the contract body fields on every POST route
+
 ---
 
 ## Handoff
