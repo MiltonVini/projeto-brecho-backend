@@ -154,7 +154,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TEN-01 | P1: Dados isolados por loja | Design | Pending |
+| TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1) |
 | TEN-02 | P1: Dados isolados por loja | Design | Pending |
 | TEN-03 | P1: Dados isolados por loja | Design | Pending |
 | TEN-04 | P1: Dados isolados por loja | Design | Pending |

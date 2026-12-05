@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/multi-tenant/design.md`
-**Status**: Approved
+**Status**: In Progress
 **Approved**: 2026-12-05 - user: "Aprovado, pode executar!"
 **Build**: `npm run build; npx tsc --noEmit; npx eslint src --ext .ts`
 **Run unit**: `npx vitest run --reporter=verbose`
@@ -74,7 +74,7 @@ T9 → T10 → T11 → T12
 
 #### Phase 1 tasks
 
-### T1: Schema e migration com `user_id`
+### T1: ✅ Schema e migration com `user_id`
 
 **What**: Acrescentar `user_id` (`NOT NULL`, FK para `users`, `@@index([user_id])`) em `Clients`, `Product`, `Bags` e `Sales`, as relações inversas em `User`, e gerar a migration `add_user_id_tenant`.
 **Where**: `prisma/schema.prisma`
@@ -84,11 +84,11 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Schema conforme a seção Data Models do design
-- [ ] SQL da migration gerado **sem tocar no banco**, com `npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --script` (ou `--from-schema-datamodel` com o schema anterior), salvo em `prisma/migrations/<timestamp>_add_user_id_tenant/migration.sql`
-- [ ] `npx prisma generate` passa
-- [ ] `npx vitest run` continua com 41 testes passando (in-memory ainda sem `user_id`; o `tsc` fica vermelho, como descrito no gate)
-- [ ] Aplicar a migration no banco de dev **não** faz parte da task: é feito pelo usuário, ou com o OK explícito dele (`migrate reset` é destrutivo)
+- [x] Schema conforme a seção Data Models do design
+- [x] SQL da migration gerado **sem tocar no banco**, com `npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --script` (ou `--from-schema-datamodel` com o schema anterior), salvo em `prisma/migrations/<timestamp>_add_user_id_tenant/migration.sql`
+- [x] `npx prisma generate` passa
+- [x] `npx vitest run` continua com 41 testes passando (in-memory ainda sem `user_id`; o `tsc` fica vermelho, como descrito no gate)
+- [x] Aplicar a migration no banco de dev **não** faz parte da task: é feito pelo usuário, ou com o OK explícito dele (`migrate reset` é destrutivo)
 
 **Tests**: none
 **Gate**: build (só `npx prisma generate`)
