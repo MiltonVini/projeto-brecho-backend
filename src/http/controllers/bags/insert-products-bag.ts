@@ -1,3 +1,5 @@
+import { PrismaClientRepository } from '@/repositories/prisma/client-repository'
+import { ClientNotFoundError } from '@/use-cases/errors/client-not-found-error'
 import { PrismaBagProductsRepository } from '@/repositories/prisma/bag-products-repository'
 import { PrismaBagRepository } from '@/repositories/prisma/bag-repository'
 import { PrismaProductRepository } from '@/repositories/prisma/products-repository'
@@ -24,14 +26,17 @@ export async function insertProductsInBag(
     const bagRepository = new PrismaBagRepository()
     const bagProductsRepository = new PrismaBagProductsRepository()
     const productRepository = new PrismaProductRepository()
+    const clientRepository = new PrismaClientRepository()
     const inserProductsBagUseCase = new InsertProductsInBagUseCase(
       bagRepository,
       bagProductsRepository,
       productRepository,
+      clientRepository,
     )
 
     await inserProductsBagUseCase.execute({
       ...data,
+      user_id: request.user_id,
     })
 
     return reply.status(201).send()
@@ -40,7 +45,10 @@ export async function insertProductsInBag(
       return reply.status(400).send({ message: error.message })
     }
 
-    if (error instanceof ProductNotFoundError) {
+    if (
+      error instanceof ProductNotFoundError ||
+      error instanceof ClientNotFoundError
+    ) {
       return reply.status(404).send({
         message: error.message,
       })

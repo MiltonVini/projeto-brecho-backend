@@ -1,4 +1,6 @@
 import { PrismaSalesRepository } from '@/repositories/prisma/sales-repository'
+import { PrismaBagRepository } from '@/repositories/prisma/bag-repository'
+import { BagNotFoundError } from '@/use-cases/errors/bag-not-found-error'
 import { GetSalesByBagUseCase } from '@/use-cases/get-sales-by-bag-use-case'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import JSONbig from 'json-bigint'
@@ -17,15 +19,23 @@ export async function getSalesByBagController(
 
   try {
     const salesRepository = new PrismaSalesRepository()
-    const getSalesByBagUseCase = new GetSalesByBagUseCase(salesRepository)
+    const bagRepository = new PrismaBagRepository()
+    const getSalesByBagUseCase = new GetSalesByBagUseCase(
+      salesRepository,
+      bagRepository,
+    )
 
-    const sales = await getSalesByBagUseCase.execute(bag_id)
+    const sales = await getSalesByBagUseCase.execute({
+      bag_id,
+      user_id: request.user_id,
+    })
 
     return reply.status(200).send(JSONbig.stringify(sales))
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    return reply.status(400).send({
-      erro: error.message,
-    })
+  } catch (error) {
+    if (error instanceof BagNotFoundError) {
+      return reply.status(404).send({ message: error.message })
+    }
+
+    throw error
   }
 }

@@ -3,6 +3,7 @@ import { Decimal } from '@prisma/client/runtime/library'
 
 export interface ISalesCreateInput {
   sale_id: bigint
+  user_id: string
   product_id: string
   client_id?: string | null
   bag_id?: string | null
@@ -38,6 +39,7 @@ export interface IProductSaleUpdate {
 }
 
 export interface ISaleEffect {
+  user_id: string
   rows: ISaleRow[]
   updates: IProductSaleUpdate[]
 }
@@ -45,7 +47,7 @@ export interface ISaleEffect {
 export interface ISalesRepository {
   insert(data: ISalesCreateInput): Promise<Sales>
   insertTransaction(effect: ISaleEffect): Promise<void>
-  getLastSaleId(): Promise<bigint | null>
+  getLastSaleId(user_id: string): Promise<bigint | null>
   hasSalesForProduct(productId: string): Promise<boolean>
-  findSalesByBag(bagId: string): Promise<ISalesOutput[] | null>
+  findSalesByBag(bagId: string, user_id: string): Promise<ISalesOutput[] | null>
 }

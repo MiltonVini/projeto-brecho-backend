@@ -10,7 +10,7 @@ export async function getAllClientesController(
   const useCase = new GetAllClientsUseCase(clientRepository)
 
   try {
-    const clients = await useCase.execute()
+    const clients = await useCase.execute({ user_id: request.user_id })
 
     return reply.status(200).send(clients)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

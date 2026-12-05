@@ -1,4 +1,6 @@
 import { IProductRepository } from '@/repositories/i-products-repository'
+import { IClientRepository } from '@/repositories/i-client-repository'
+import { IBagRepository } from '@/repositories/i-bag-repository'
 import {
   IProductSaleUpdate,
   ISaleEffect,
@@ -8,20 +10,27 @@ import { ProductNotFoundError } from './errors/product-not-found-error'
 import { ProductAlreadySoldError } from './errors/product-already-sold-error'
 import { InsufficientStockError } from './errors/insufficient-stock-error'
 import { EmptyProductListError } from './errors/empty-product-list-error'
+import { ClientNotFoundError } from './errors/client-not-found-error'
+import { BagNotFoundError } from './errors/bag-not-found-error'
 
 interface SalesUseCaseRequest {
   product_list: string[]
   client_id?: string
   bag_id?: string
+  user_id: string
 }
 
 export class InsertSalesUseCase {
   constructor(
     private salesRepository: ISalesRepository,
     private productRepository: IProductRepository,
+    private clientRepository: IClientRepository,
+    private bagRepository: IBagRepository,
   ) {
     this.salesRepository = salesRepository
     this.productRepository = productRepository
+    this.clientRepository = clientRepository
+    this.bagRepository = bagRepository
   }
 
   async execute(data: SalesUseCaseRequest) {
@@ -29,8 +38,30 @@ export class InsertSalesUseCase {
       throw new EmptyProductListError()
     }
 
+    // a posse de cliente e sacola e validada antes dos produtos, para que nada
+    // de outra loja entre no historico desta
+    if (data.client_id) {
+      const client = await this.clientRepository.findById(
+        data.client_id,
+        data.user_id,
+      )
+
+      if (!client || client.deleted_at) {
+        throw new ClientNotFoundError()
+      }
+    }
+
+    if (data.bag_id) {
+      const bag = await this.bagRepository.findById(data.bag_id, data.user_id)
+
+      if (!bag) {
+        throw new BagNotFoundError()
+      }
+    }
+
     const products = await this.productRepository.findManyByIds(
       data.product_list,
+      data.user_id,
     )
 
     const productsById = new Map(
@@ -38,7 +69,7 @@ export class InsertSalesUseCase {
     )
 
     // Cada linha de uma mesma transacao compartilha o sale_id
-    const lastSaleId = await this.salesRepository.getLastSaleId()
+    const lastSaleId = await this.salesRepository.getLastSaleId(data.user_id)
     const sale_id = lastSaleId ? lastSaleId + 1n : 1n
 
     const rows: ISaleEffect['rows'] = []
@@ -100,6 +131,7 @@ export class InsertSalesUseCase {
     }
 
     await this.salesRepository.insertTransaction({
+      user_id: data.user_id,
       rows,
       updates: [...updates.values()],
     })

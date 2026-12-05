@@ -25,7 +25,11 @@ export async function updateClient(
     const clientRepository = new PrismaClientRepository()
     const updateClientUseCase = new UpdateClientUseCase(clientRepository)
 
-    const client = await updateClientUseCase.execute({ id, ...data })
+    const client = await updateClientUseCase.execute({
+      id,
+      user_id: request.user_id,
+      ...data,
+    })
 
     return reply.status(200).send(client)
   } catch (error) {

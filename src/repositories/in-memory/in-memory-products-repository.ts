@@ -3,15 +3,16 @@ import {
   IProductRepository,
   IProductFindInput,
   ProductUpdateInput,
+  IProductCreateInput,
 } from '../i-products-repository'
-import { Prisma, Product } from '@prisma/client'
+import { Product } from '@prisma/client'
 import { IProductSaleUpdate } from '../i-sales-repository'
 import { Decimal } from '@prisma/client/runtime/library'
 
 export class InMemoryProductRepository implements IProductRepository {
   private products: Product[] = []
 
-  async create(data: Prisma.ProductCreateInput) {
+  async create(data: IProductCreateInput) {
     const product: Product = {
       id: randomUUID(),
       description: data.description,
@@ -23,6 +24,7 @@ export class InMemoryProductRepository implements IProductRepository {
       updated_at: new Date(),
       deleted_at: null,
       is_sold: false,
+      user_id: data.user_id,
     }
 
     this.products.push(product)
@@ -30,7 +32,9 @@ export class InMemoryProductRepository implements IProductRepository {
   }
 
   async update(data: ProductUpdateInput) {
-    const index = this.products.findIndex((p) => p.id === data.id)
+    const index = this.products.findIndex(
+      (p) => p.id === data.id && p.user_id === data.user_id,
+    )
 
     if (index >= 0) {
       const current = this.products[index]
@@ -54,31 +58,24 @@ export class InMemoryProductRepository implements IProductRepository {
     }
   }
 
-  async findById(id: string) {
-    return this.products.find((p) => p.id === id) || null
-  }
-
-  async findManyByIds(ids: string[]) {
-    return this.products.filter(
-      (p) => ids.includes(p.id) && p.deleted_at === null,
+  async findById(id: string, user_id: string) {
+    return (
+      this.products.find((p) => p.id === id && p.user_id === user_id) || null
     )
   }
 
-  async findProductStockType(id: string) {
-    const product = this.products.find((p) => p.id === id)
-    return product?.stock_type || null
-  }
-
-  async updateToSold(id: string) {
-    const index = this.products.findIndex((p) => p.id === id)
-    if (index >= 0) {
-      this.products[index].is_sold = true
-    }
+  async findManyByIds(ids: string[], user_id: string) {
+    return this.products.filter(
+      (p) =>
+        ids.includes(p.id) && p.user_id === user_id && p.deleted_at === null,
+    )
   }
 
   // espelha o efeito que o repositorio Prisma aplica dentro da transacao
-  applySaleUpdate(update: IProductSaleUpdate) {
-    const index = this.products.findIndex((p) => p.id === update.id)
+  applySaleUpdate(update: IProductSaleUpdate, user_id: string) {
+    const index = this.products.findIndex(
+      (p) => p.id === update.id && p.user_id === user_id,
+    )
 
     if (index >= 0) {
       this.products[index] = {
@@ -89,8 +86,10 @@ export class InMemoryProductRepository implements IProductRepository {
     }
   }
 
-  async softDelete(id: string) {
-    const index = this.products.findIndex((p) => p.id === id)
+  async softDelete(id: string, user_id: string) {
+    const index = this.products.findIndex(
+      (p) => p.id === id && p.user_id === user_id,
+    )
 
     if (index >= 0) {
       this.products[index].deleted_at = new Date()
@@ -99,7 +98,7 @@ export class InMemoryProductRepository implements IProductRepository {
 
   async findAll(data: IProductFindInput) {
     return this.products.filter((product) => {
-      if (product.deleted_at !== null) {
+      if (product.user_id !== data.user_id || product.deleted_at !== null) {
         return false
       }
 

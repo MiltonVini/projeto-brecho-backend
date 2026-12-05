@@ -13,7 +13,9 @@ export async function getBagsController(
 
   const { is_delivered } = getBagsParamsSchema.parse(request.query)
 
-  const data: { is_delivered?: boolean } = {}
+  const data: { user_id: string; is_delivered?: boolean } = {
+    user_id: request.user_id,
+  }
 
   if (is_delivered === 'true') {
     data.is_delivered = true

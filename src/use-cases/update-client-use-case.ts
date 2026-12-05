@@ -4,6 +4,7 @@ import { ClientNotFoundError } from './errors/client-not-found-error'
 
 interface UpdateClientUseCaseRequest {
   id: string
+  user_id: string
   name?: string
   instagram_name?: string
   email?: string
@@ -15,7 +16,7 @@ export class UpdateClientUseCase {
   }
 
   async execute(data: UpdateClientUseCaseRequest): Promise<Clients> {
-    const client = await this.clientRepository.findById(data.id)
+    const client = await this.clientRepository.findById(data.id, data.user_id)
 
     if (!client || client.deleted_at) {
       throw new ClientNotFoundError()
@@ -23,7 +24,7 @@ export class UpdateClientUseCase {
 
     await this.clientRepository.update(data)
 
-    const updated = await this.clientRepository.findById(data.id)
+    const updated = await this.clientRepository.findById(data.id, data.user_id)
 
     if (!updated) {
       throw new ClientNotFoundError()
