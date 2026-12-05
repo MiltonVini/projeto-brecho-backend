@@ -155,7 +155,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | TEN-01 | P1: Dados isolados por loja | Implementing | Implemented (T1) |
-| TEN-02 | P1: Dados isolados por loja | Design | Pending |
+| TEN-02 | P1: Dados isolados por loja | Implementing | Implemented (T2) |
 | TEN-03 | P1: Dados isolados por loja | Design | Pending |
 | TEN-04 | P1: Dados isolados por loja | Design | Pending |
 | TEN-05 | P1: Dados isolados por loja | Design | Pending |
@@ -177,7 +177,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-21 | P1: Unicidade e numeração por loja | Design | Pending |
 | TEN-22 | P1: Unicidade e numeração por loja | Design | Pending |
 | TEN-23 | P1: Unicidade e numeração por loja | Design | Pending |
-| TEN-24 | P1: Identidade do tenant vem do token | Design | Pending |
+| TEN-24 | P1: Identidade do tenant vem do token | Implementing | Implemented (T2) |
 | TEN-25 | P1: Identidade do tenant vem do token | Design | Pending |
 | TEN-26 | P1: Identidade do tenant vem do token | Design | Pending |
 

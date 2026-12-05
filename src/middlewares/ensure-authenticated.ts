@@ -1,7 +1,6 @@
 import { FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify'
 import { verify } from 'jsonwebtoken'
-
-const jwtSecret = process.env.JWT_SECRET
+import { env } from '@/env'
 
 export function ensureAuthenticated(
   request: FastifyRequest,
@@ -19,7 +18,16 @@ export function ensureAuthenticated(
   const token = authToken.split(' ')[1]
 
   try {
-    verify(token, String(jwtSecret))
+    const payload = verify(token, env.JWT_SECRET)
+
+    // o sub e o tenant da requisicao; sem ele nao ha loja para escopar os dados
+    if (typeof payload === 'string' || !payload.sub) {
+      return reply.status(401).send({
+        message: 'Invalid token',
+      })
+    }
+
+    request.user_id = payload.sub
     done()
   } catch (error) {
     return reply.status(401).send({

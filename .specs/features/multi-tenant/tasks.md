@@ -96,7 +96,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T2: Middleware expõe o tenant em `request.user_id`
+### T2: ✅ Middleware expõe o tenant em `request.user_id`
 
 **What**: `ensureAuthenticated` lê o payload do `verify`, responde 401 quando falta `sub`, grava `request.user_id` e passa a usar `env.JWT_SECRET`; declarar `user_id` em `FastifyRequest`.
 **Where**: `src/middlewares/ensure-authenticated.ts` (+ declaração de tipo e spec do middleware)
@@ -106,10 +106,10 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Token assinado sem `sub` → 401 `{ message: 'Invalid token' }`
-- [ ] Token com `sub` → a rota de teste lê `request.user_id` igual ao `sub`, mesmo com `user_id` diferente no corpo e na query
-- [ ] Header ausente e token inválido continuam 401 (comportamento atual)
-- [ ] Gate rápido passa; 41 + novos testes
+- [x] Token assinado sem `sub` → 401 `{ message: 'Invalid token' }`
+- [x] Token com `sub` → a rota de teste lê `request.user_id` igual ao `sub`, mesmo com `user_id` diferente no corpo e na query
+- [x] Header ausente e token inválido continuam 401 (comportamento atual)
+- [x] Gate rápido passa; 41 + novos testes
 
 **Tests**: unit
 **Gate**: quick
