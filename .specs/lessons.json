@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 9,
+  "next_id": 12,
   "lessons": [
     {
       "id": "L-001",
@@ -148,6 +148,62 @@
       ],
       "created": "2026-11-29T02:03:21Z",
       "last_seen": "2026-11-29T02:03:21Z"
+    },
+    {
+      "id": "L-009",
+      "key": "ac_gap::give every spec edge case a requirement id and a check or it ships untested and inconsistent across use cases",
+      "text": "Give every spec Edge Case a requirement ID and a check, or it ships untested and inconsistent across use cases.",
+      "signal": "ac_gap",
+      "scope": "use-cases",
+      "status": "candidate",
+      "features": [
+        "multi-tenant"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/use-cases/insert-sales-use-case.ts:49 (use-cases)",
+        "src/use-cases/get-client-active-bag-use-case.ts:25 (use-cases)",
+        "src/use-cases/insert-products-bag.ts:41 (use-cases)"
+      ],
+      "created": "2026-12-05T15:03:37Z",
+      "last_seen": "2026-12-05T15:03:37Z"
+    },
+    {
+      "id": "L-010",
+      "key": "ac_gap::validate the type of every jwt claim the middleware exposes not only its presence since jsonwebtoken returns any json value",
+      "text": "Validate the type of every JWT claim the middleware exposes, not only its presence, since jsonwebtoken returns any JSON value.",
+      "signal": "ac_gap",
+      "scope": "middlewares",
+      "status": "candidate",
+      "features": [
+        "multi-tenant"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/middlewares/ensure-authenticated.ts:24 (middlewares)"
+      ],
+      "created": "2026-12-05T15:03:38Z",
+      "last_seen": "2026-12-05T15:03:38Z"
+    },
+    {
+      "id": "L-011",
+      "key": "weak_test::prove an api contract criterion by sending an empty body to each route and asserting the exact zod issue keys not only that the route is registered",
+      "text": "Prove an API contract criterion by sending an empty body to each route and asserting the exact Zod issue keys, not only that the route is registered.",
+      "signal": "weak_test",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "multi-tenant"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/http/test/routes-contract.spec.ts (C37) (routes)"
+      ],
+      "created": "2026-12-05T15:03:38Z",
+      "last_seen": "2026-12-05T15:03:38Z"
     }
   ]
 }

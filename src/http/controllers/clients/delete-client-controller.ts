@@ -24,7 +24,7 @@ export async function deleteClient(
       bagRepository,
     )
 
-    await deleteClientUseCase.execute(id)
+    await deleteClientUseCase.execute({ id, user_id: request.user_id })
 
     return reply.status(204).send()
   } catch (error) {

@@ -1,7 +1,17 @@
-import { Prisma, Product, StockType } from '@prisma/client'
+import { Product, StockType } from '@prisma/client'
+
+export interface IProductCreateInput {
+  description: string
+  price: number
+  cost: number
+  stock?: number | null
+  stock_type: StockType
+  user_id: string
+}
 
 export interface ProductUpdateInput {
   id: string
+  user_id: string
   description?: string
   price?: number
   cost?: number
@@ -12,17 +22,16 @@ export interface ProductUpdateInput {
 }
 
 export type IProductFindInput = {
+  user_id: string
   is_sold?: boolean
   search?: string
 }
 
 export interface IProductRepository {
-  create(data: Prisma.ProductCreateInput): Promise<Product>
+  create(data: IProductCreateInput): Promise<Product>
   update(data: ProductUpdateInput): Promise<void>
-  findById(id: string): Promise<Product | null>
-  findManyByIds(ids: string[]): Promise<Product[]>
-  softDelete(id: string): Promise<void>
-  updateToSold(id: string): Promise<void>
-  findProductStockType(id: string): Promise<StockType | null>
+  findById(id: string, user_id: string): Promise<Product | null>
+  findManyByIds(ids: string[], user_id: string): Promise<Product[]>
+  softDelete(id: string, user_id: string): Promise<void>
   findAll(data: IProductFindInput): Promise<Product[]>
 }

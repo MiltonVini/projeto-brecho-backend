@@ -24,6 +24,7 @@ export class InMemorySalesRepository implements ISalesRepository {
       data.client_id ?? null,
       data.bag_id ?? null,
       new Date(),
+      data.user_id,
     )
 
     this.sales.push(sale)
@@ -43,12 +44,13 @@ export class InMemorySalesRepository implements ISalesRepository {
           row.client_id ?? null,
           row.bag_id ?? null,
           transaction_date,
+          effect.user_id,
         ),
       )
     }
 
     for (const update of effect.updates) {
-      this.productRepository?.applySaleUpdate(update)
+      this.productRepository?.applySaleUpdate(update, effect.user_id)
     }
   }
 
@@ -56,22 +58,31 @@ export class InMemorySalesRepository implements ISalesRepository {
     return this.sales.some((sale) => sale.product_id === productId)
   }
 
-  async getLastSaleId() {
-    if (this.sales.length === 0) {
+  async getLastSaleId(user_id: string) {
+    const tenantSales = this.sales.filter((sale) => sale.user_id === user_id)
+
+    if (tenantSales.length === 0) {
       return null
     }
 
-    return this.sales.reduce(
+    return tenantSales.reduce(
       (greatest, sale) => (sale.sale_id > greatest ? sale.sale_id : greatest),
       0n,
     )
   }
 
-  async findSalesByBag(bagId: string) {
+  async findSalesByBag(bagId: string, user_id: string) {
     const sales = []
 
-    for (const sale of this.sales.filter((s) => s.bag_id === bagId)) {
-      const product = await this.productRepository?.findById(sale.product_id)
+    const bagSales = this.sales.filter(
+      (s) => s.bag_id === bagId && s.user_id === user_id,
+    )
+
+    for (const sale of bagSales) {
+      const product = await this.productRepository?.findById(
+        sale.product_id,
+        user_id,
+      )
 
       if (!product) {
         continue
@@ -101,6 +112,7 @@ export class InMemorySalesRepository implements ISalesRepository {
     client_id: string | null,
     bag_id: string | null,
     transaction_date: Date,
+    user_id: string,
   ): Sales {
     return {
       id: randomUUID(),
@@ -109,6 +121,7 @@ export class InMemorySalesRepository implements ISalesRepository {
       transaction_date,
       client_id,
       bag_id,
+      user_id,
     }
   }
 }

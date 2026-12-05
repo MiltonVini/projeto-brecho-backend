@@ -1,5 +1,7 @@
 import { IBagProductsRepository } from '@/repositories/i-bag-products'
 import { IBagRepository } from '@/repositories/i-bag-repository'
+import { IClientRepository } from '@/repositories/i-client-repository'
+import { ClientNotFoundError } from './errors/client-not-found-error'
 import { IProductRepository } from '@/repositories/i-products-repository'
 import { ProductNotSold } from './errors/product-not-sold-error'
 import { ClientHasNoActiveBagError } from './errors/client-has-no-active-bag-error'
@@ -9,6 +11,7 @@ import { EmptyProductListError } from './errors/empty-product-list-error'
 export interface inserProductsInBagRequest {
   client_id: string
   product_list: string[]
+  user_id: string
 }
 
 export class InsertProductsInBagUseCase {
@@ -16,10 +19,12 @@ export class InsertProductsInBagUseCase {
     private bagRepository: IBagRepository,
     private bagProductsRepository: IBagProductsRepository,
     private productRepository: IProductRepository,
+    private clientRepository: IClientRepository,
   ) {
     this.bagRepository = bagRepository
     this.bagProductsRepository = bagProductsRepository
     this.productRepository = productRepository
+    this.clientRepository = clientRepository
   }
 
   async execute(data: inserProductsInBagRequest) {
@@ -27,8 +32,19 @@ export class InsertProductsInBagUseCase {
       throw new EmptyProductListError()
     }
 
+    // cliente de outra loja responde como inexistente, nao como sem sacola ativa
+    const client = await this.clientRepository.findById(
+      data.client_id,
+      data.user_id,
+    )
+
+    if (!client || client.deleted_at) {
+      throw new ClientNotFoundError()
+    }
+
     const clientActiveBag = await this.bagRepository.findActiveBagByClientId(
       data.client_id,
+      data.user_id,
     )
 
     if (!clientActiveBag) {
@@ -37,6 +53,7 @@ export class InsertProductsInBagUseCase {
 
     const products = await this.productRepository.findManyByIds(
       data.product_list,
+      data.user_id,
     )
 
     const productsById = new Map(

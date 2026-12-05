@@ -26,6 +26,14 @@
 - **Date**: 2026-11-28
 - **Status**: active
 
+### AD-004
+- **Decision**: Isolamento multi-tenant por `user_id` explícito. O `ensureAuthenticated` grava o `sub` do JWT em `request.user_id`; o controller o repassa ao use case, e todo método de repositório que lê ou escreve dados de loja recebe `user_id` e filtra por ele. Acesso a recurso de outra loja responde 404 com o erro de "não encontrado" do recurso.
+- **Reason**: O filtro fica visível em toda chamada, o TypeScript recusa chamada sem tenant, e os repositórios in-memory provam o isolamento nos testes unitários. Extensão Prisma automática foi descartada porque o `$queryRaw` escapa dela e os testes não a alcançam.
+- **Trade-off**: Toda assinatura de repositório e de use case carrega `user_id`; um método Prisma novo que esqueça o `where` vaza dados sem que o in-memory acuse.
+- **Scope**: Todo repositório e use case que toca `clients`, `products`, `bags`, `sales` ou `bag_products`. `user_id` nunca vem do corpo, da query ou dos parâmetros.
+- **Date**: 2026-12-05
+- **Status**: active
+
 ## Handoff
 
 [nenhuma pausa registrada]

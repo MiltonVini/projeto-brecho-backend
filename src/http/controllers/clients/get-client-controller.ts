@@ -18,24 +18,19 @@ export async function getClientController(
   const { id } = getClientParamsSchema.parse(request.params)
 
   try {
-    const client = await getClientUseCase.execute(id)
+    const client = await getClientUseCase.execute({
+      id,
+      user_id: request.user_id,
+    })
 
     return reply.status(200).send(client)
   } catch (error) {
-    if (error instanceof Error) {
-      return reply.status(400).send({
-        message: error.message,
-      })
-    }
-
     if (error instanceof ClientNotFoundError) {
-      return reply.status(409).send({
+      return reply.status(404).send({
         message: error.message,
       })
     }
 
-    return reply.status(500).send({
-      message: 'Internal Server Error',
-    })
+    throw error
   }
 }

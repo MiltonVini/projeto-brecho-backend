@@ -20,6 +20,10 @@ model User {
   email String @unique
   password_hash String
   created_at DateTime @default(now())
+  clients Clients[]
+  products Product[]
+  bags Bags[]
+  sales Sales[]
 
   @@map("users")
 }
@@ -32,7 +36,10 @@ model Clients {
   email String
   deleted_at DateTime?
   bag Bags[]
+  user_id String
+  user User @relation(fields: [user_id], references: [id])
 
+  @@index([user_id])
   @@map("clients")
 }
 
@@ -49,7 +56,10 @@ model Product {
   deleted_at DateTime?
   Sales Sales[]
   BagProducts BagProducts[]
+  user_id String
+  user User @relation(fields: [user_id], references: [id])
 
+  @@index([user_id])
   @@map("products")
 }
 
@@ -62,7 +72,10 @@ model Sales {
   bag_id String? // Aqui bag_id vai ter relacionamento de um para um com cliente
 
   product Product @relation(fields: [product_id], references: [id])
+  user_id String
+  user User @relation(fields: [user_id], references: [id])
 
+  @@index([user_id])
   @@map("sales")
 }
 
@@ -75,7 +88,10 @@ model Bags {
 
   client        Clients @relation(fields: [client_id], references: [id])
   bagProducts   BagProducts[]
+  user_id String
+  user User @relation(fields: [user_id], references: [id])
 
+  @@index([user_id])
   @@map("bags")
 }
 

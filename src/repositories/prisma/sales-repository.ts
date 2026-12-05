@@ -16,6 +16,9 @@ export class PrismaSalesRepository implements ISalesRepository {
         product: {
           connect: { id: data.product_id },
         },
+        user: {
+          connect: { id: data.user_id },
+        },
       },
     })
 
@@ -36,12 +39,15 @@ export class PrismaSalesRepository implements ISalesRepository {
             product: {
               connect: { id: row.product_id },
             },
+            user: {
+              connect: { id: effect.user_id },
+            },
           },
         }),
       ),
       ...effect.updates.map((update) =>
         prisma.product.update({
-          where: { id: update.id },
+          where: { id: update.id, user_id: effect.user_id },
           data: {
             stock: update.stock,
             is_sold: update.is_sold,
@@ -52,10 +58,11 @@ export class PrismaSalesRepository implements ISalesRepository {
     ])
   }
 
-  async findSalesByBag(bagId: string) {
+  async findSalesByBag(bagId: string, user_id: string) {
     const sales = await prisma.sales.findMany({
       where: {
         bag_id: bagId,
+        user_id,
       },
       select: {
         id: true,
@@ -86,8 +93,9 @@ export class PrismaSalesRepository implements ISalesRepository {
     return sale !== null
   }
 
-  async getLastSaleId() {
+  async getLastSaleId(user_id: string) {
     const lastSale = await prisma.sales.findFirst({
+      where: { user_id },
       orderBy: {
         sale_id: 'desc',
       },

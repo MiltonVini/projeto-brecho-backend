@@ -9,17 +9,6 @@ export class InMemoryBagProductsRepository implements IBagProductsRepository {
   public bagProducts: BagProducts[] = []
   public createManyCalls = 0
 
-  async create(data: IBagProductCreateInput) {
-    const bagProduct: BagProducts = {
-      id: randomUUID(),
-      bag_id: data.bag_id,
-      product_id: data.product_id,
-    }
-
-    this.bagProducts.push(bagProduct)
-    return bagProduct
-  }
-
   async createMany(data: IBagProductCreateInput[]) {
     this.createManyCalls += 1
 

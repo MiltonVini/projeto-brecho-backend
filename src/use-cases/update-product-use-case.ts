@@ -10,6 +10,7 @@ import { InvalidStockError } from './errors/invalid-stock-error'
 
 interface UpdateProductUseCaseRequest {
   id: string
+  user_id: string
   description?: string
   price?: number
   cost?: number
@@ -31,7 +32,7 @@ export class UpdateProductUseCase {
       throw new InvalidStockError()
     }
 
-    const product = await this.productRepository.findById(data.id)
+    const product = await this.productRepository.findById(data.id, data.user_id)
 
     if (!product || product.deleted_at) {
       throw new ProductNotFoundError()
@@ -66,6 +67,7 @@ export class UpdateProductUseCase {
 
     const update: ProductUpdateInput = {
       id: data.id,
+      user_id: data.user_id,
       description: data.description,
       price: data.price,
       cost: data.cost,
@@ -77,7 +79,7 @@ export class UpdateProductUseCase {
 
     await this.productRepository.update(update)
 
-    const updated = await this.productRepository.findById(data.id)
+    const updated = await this.productRepository.findById(data.id, data.user_id)
 
     if (!updated) {
       throw new ProductNotFoundError()

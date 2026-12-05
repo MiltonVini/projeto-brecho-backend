@@ -18,7 +18,10 @@ export async function deleteProduct(
     const productRepository = new PrismaProductRepository()
     const deleteProductUseCase = new DeleteProductUseCase(productRepository)
 
-    await deleteProductUseCase.execute(id)
+    await deleteProductUseCase.execute({
+      id,
+      user_id: request.user_id,
+    })
 
     return reply.status(204).send()
   } catch (error) {
