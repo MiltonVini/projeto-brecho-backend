@@ -9,12 +9,14 @@ import { ClientNotFoundError } from '../errors/client-not-found-error'
 let clientRepository: InMemoryClientRepository
 let sut: UpdateClientUseCase
 let deleteClient: DeleteClientUseCase
+let user_id: string
 
-async function createClient() {
+async function createClient(owner = user_id) {
   return clientRepository.create({
     name: 'Giovanna',
     instagram_name: '@unusual.brecho',
     email: 'giovanna@example.com',
+    user_id: owner,
   })
 }
 
@@ -26,6 +28,7 @@ describe('UpdateClientUseCase', () => {
       clientRepository,
       new InMemoryBagRepository(),
     )
+    user_id = randomUUID()
   })
 
   it('updates name instagram_name and email', async () => {
@@ -33,6 +36,7 @@ describe('UpdateClientUseCase', () => {
 
     const updated = await sut.execute({
       id: client.id,
+      user_id,
       name: 'Giovanna Athayde',
       instagram_name: '@unusual.brecho.oficial',
       email: 'contato@unusualshop.com.br',
@@ -47,26 +51,43 @@ describe('UpdateClientUseCase', () => {
     const missing = randomUUID()
 
     await expect(() =>
-      sut.execute({ id: missing, name: 'inexistente' }),
+      sut.execute({ id: missing, user_id, name: 'inexistente' }),
     ).rejects.toBeInstanceOf(ClientNotFoundError)
-
-    await expect(() => deleteClient.execute(missing)).rejects.toBeInstanceOf(
-      ClientNotFoundError,
-    )
-
-    await expect(() => deleteClient.execute(missing)).rejects.toThrowError(
-      'Client not found',
-    )
-
-    const removed = await createClient()
-    await clientRepository.softDelete(removed.id)
 
     await expect(() =>
-      sut.execute({ id: removed.id, name: 'excluido' }),
+      deleteClient.execute({ id: missing, user_id }),
     ).rejects.toBeInstanceOf(ClientNotFoundError)
 
-    await expect(() => deleteClient.execute(removed.id)).rejects.toBeInstanceOf(
-      ClientNotFoundError,
-    )
+    await expect(() =>
+      deleteClient.execute({ id: missing, user_id }),
+    ).rejects.toThrowError('Client not found')
+
+    const removed = await createClient()
+    await clientRepository.softDelete(removed.id, user_id)
+
+    await expect(() =>
+      sut.execute({ id: removed.id, user_id, name: 'excluido' }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      deleteClient.execute({ id: removed.id, user_id }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+  })
+
+  it('rejects a client of another tenant and keeps it unchanged', async () => {
+    const otherTenant = randomUUID()
+    const foreign = await createClient(otherTenant)
+
+    await expect(() =>
+      sut.execute({ id: foreign.id, user_id, name: 'Invasora' }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      sut.execute({ id: foreign.id, user_id, name: 'Invasora' }),
+    ).rejects.toThrowError('Client not found')
+
+    const stored = await clientRepository.findById(foreign.id, otherTenant)
+
+    expect(stored).toEqual(foreign)
   })
 })

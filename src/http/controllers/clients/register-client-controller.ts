@@ -22,10 +22,15 @@ export async function registerClient(
     const clientRepository = new PrismaClientRepository()
     const registerClientUseCase = new RegisterClientUseCase(clientRepository)
 
-    await registerClientUseCase.execute({ name, instagram_name, email })
+    await registerClientUseCase.execute({
+      name,
+      instagram_name,
+      email,
+      user_id: request.user_id,
+    })
   } catch (error) {
     if (error instanceof ClientAlreadyExists) {
-      return reply.status(400).send({ message: error.message })
+      return reply.status(409).send({ message: error.message })
     }
 
     throw error

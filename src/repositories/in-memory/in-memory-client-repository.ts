@@ -1,17 +1,22 @@
-import { Clients, Prisma } from '@prisma/client'
-import { ClientUpdateInput, IClientRepository } from '../i-client-repository'
+import { Clients } from '@prisma/client'
+import {
+  ClientUpdateInput,
+  IClientCreateInput,
+  IClientRepository,
+} from '../i-client-repository'
 import { randomUUID } from 'crypto'
 
 export class InMemoryClientRepository implements IClientRepository {
   private clients: Clients[] = []
 
-  async create(data: Prisma.ClientsCreateInput) {
+  async create(data: IClientCreateInput) {
     const client: Clients = {
       id: randomUUID(),
       name: data.name,
-      instagram_name: data.instagram_name ?? null,
+      instagram_name: data.instagram_name,
       email: data.email,
       deleted_at: null,
+      user_id: data.user_id,
     }
 
     this.clients.push(client)
@@ -19,7 +24,9 @@ export class InMemoryClientRepository implements IClientRepository {
   }
 
   async update(data: ClientUpdateInput) {
-    const index = this.clients.findIndex((c) => c.id === data.id)
+    const index = this.clients.findIndex(
+      (c) => c.id === data.id && c.user_id === data.user_id,
+    )
 
     if (index >= 0) {
       const current = this.clients[index]
@@ -33,23 +40,32 @@ export class InMemoryClientRepository implements IClientRepository {
     }
   }
 
-  async softDelete(id: string) {
-    const index = this.clients.findIndex((c) => c.id === id)
+  async softDelete(id: string, user_id: string) {
+    const index = this.clients.findIndex(
+      (c) => c.id === id && c.user_id === user_id,
+    )
 
     if (index >= 0) {
       this.clients[index].deleted_at = new Date()
     }
   }
 
-  async findClient(email: string) {
-    return this.clients.find((c) => c.email === email) ?? null
+  async findClient(email: string, user_id: string) {
+    return (
+      this.clients.find((c) => c.email === email && c.user_id === user_id) ??
+      null
+    )
   }
 
-  async findById(id: string) {
-    return this.clients.find((c) => c.id === id) ?? null
+  async findById(id: string, user_id: string) {
+    return (
+      this.clients.find((c) => c.id === id && c.user_id === user_id) ?? null
+    )
   }
 
-  async findAll(): Promise<Clients[]> {
-    return this.clients.filter((client) => client.deleted_at === null)
+  async findAll(user_id: string): Promise<Clients[]> {
+    return this.clients.filter(
+      (client) => client.user_id === user_id && client.deleted_at === null,
+    )
   }
 }

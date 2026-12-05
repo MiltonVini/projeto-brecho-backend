@@ -119,7 +119,7 @@ T9 → T10 → T11 → T12
 
 #### Phase 2 tasks
 
-### T3: Clientes com escopo de loja
+### T3: ✅ Clientes com escopo de loja
 
 **What**: `IClientRepository` com `user_id` em todos os métodos (Prisma com `where: { id, user_id }` nas escritas, in-memory espelhando); `RegisterClient`, `GetAllClients`, `GetClient`, `UpdateClient` e `DeleteClient` recebem `user_id`; os controllers passam `request.user_id`; os specs existentes são atualizados.
 **Where**: `src/repositories/i-client-repository.ts` (+ prisma, in-memory, 5 use cases, 5 controllers, specs)
@@ -129,12 +129,12 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Cliente criado guarda o `user_id` informado
-- [ ] `findAll` devolve só clientes da loja; loja nova recebe lista vazia
-- [ ] Get, update e delete de cliente de outra loja → `ClientNotFoundError`, e o cliente de origem fica inalterado
-- [ ] Mesmo e-mail em outra loja é aceito; mesmo e-mail na própria loja → `ClientAlreadyExists`
-- [ ] `DeleteClientUseCase` passa `user_id` a `findActiveBagByClientId` só depois do T5; até lá, a chamada atual se mantém
-- [ ] Gate rápido passa, sem nenhum teste removido
+- [x] Cliente criado guarda o `user_id` informado
+- [x] `findAll` devolve só clientes da loja; loja nova recebe lista vazia
+- [x] Get, update e delete de cliente de outra loja → `ClientNotFoundError`, e o cliente de origem fica inalterado
+- [x] Mesmo e-mail em outra loja é aceito; mesmo e-mail na própria loja → `ClientAlreadyExists`
+- [x] `DeleteClientUseCase` passa `user_id` a `findActiveBagByClientId` só depois do T5; até lá, a chamada atual se mantém
+- [x] Gate rápido passa, sem nenhum teste removido
 
 **Tests**: unit
 **Gate**: quick
