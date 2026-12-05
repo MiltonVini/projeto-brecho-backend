@@ -21,7 +21,11 @@ export function ensureAuthenticated(
     const payload = verify(token, env.JWT_SECRET)
 
     // o sub e o tenant da requisicao; sem ele nao ha loja para escopar os dados
-    if (typeof payload === 'string' || !payload.sub) {
+    if (
+      typeof payload === 'string' ||
+      typeof payload.sub !== 'string' ||
+      payload.sub === ''
+    ) {
       return reply.status(401).send({
         message: 'Invalid token',
       })

@@ -457,6 +457,9 @@ Proof: run unit | ✓ InsertProductsInBagUseCase > rejects a deleted client of t
 **C41** - Criar sacola para cliente excluído logicamente responde "Client not found" (TEN-27, AC 1)
 Proof: run unit | ✓ CreateBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError
 
+**C42** - Token com `sub` numérico ou vazio responde 401 "Invalid token" (TEN-24, AC 1)
+Proof: run unit | ✓ ensureAuthenticated > responds 401 when the token sub is not a non-empty string
+
 ---
 
 ## Handoff

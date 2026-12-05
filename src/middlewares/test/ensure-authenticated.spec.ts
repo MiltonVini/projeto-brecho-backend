@@ -74,4 +74,19 @@ describe('ensureAuthenticated', () => {
     expect(response.statusCode).toBe(401)
     expect(response.json()).toEqual({ message: 'Invalid token' })
   })
+
+  it('responds 401 when the token sub is not a non-empty string', async () => {
+    for (const sub of [123, '']) {
+      const token = sign({ email: 'a@a.com', sub }, env.JWT_SECRET)
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/whoami',
+        headers: { authorization: `Bearer ${token}` },
+      })
+
+      expect(response.statusCode).toBe(401)
+      expect(response.json()).toEqual({ message: 'Invalid token' })
+    }
+  })
 })
