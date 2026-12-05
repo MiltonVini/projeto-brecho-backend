@@ -179,7 +179,7 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-23 | P1: Unicidade e numeração por loja | Implementing | Implemented (T3) |
 | TEN-24 | P1: Identidade do tenant vem do token | Implementing | Implemented (T2) |
 | TEN-25 | P1: Identidade do tenant vem do token | Implementing | Implemented (T3, T4, T5) |
-| TEN-26 | P1: Identidade do tenant vem do token | Design | Pending |
+| TEN-26 | P1: Identidade do tenant vem do token | Implementing | Implemented (T12) |
 
 **Coverage:** 26 total, 0 mapped to tasks, 26 unmapped ⚠️
 

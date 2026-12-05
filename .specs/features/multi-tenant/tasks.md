@@ -313,7 +313,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T12: Rotas do contrato preservadas
+### T12: ✅ Rotas do contrato preservadas
 
 **What**: Spec HTTP que monta o `app` e confere que todas as rotas de `.claude/rules/api-contract.md` continuam registradas com o mesmo método e caminho.
 **Where**: `src/http/test/routes-contract.spec.ts`
@@ -323,8 +323,8 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Uma asserção por rota do contrato (públicas e protegidas)
-- [ ] Build completo passa
+- [x] Uma asserção por rota do contrato (públicas e protegidas)
+- [x] Build completo passa
 
 **Tests**: unit
 **Gate**: build
