@@ -126,6 +126,20 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 
 ---
 
+### P1: Cliente excluído é inexistente nas operações de sacola e venda ⭐ MVP
+
+**User Story**: Como dona de um brechó, quero que um cliente que excluí não receba sacola nem venda nova, para que o cadastro removido não volte a acumular histórico.
+
+**Why P1**: Formaliza o Edge Case de cliente excluído, que o Verifier encontrou sem critério nem teste em 2026-12-05.
+
+**Acceptance Criteria**:
+
+1. **TEN-27** — IF um usuário referencia um cliente excluído logicamente da própria loja ao criar sacola, consultar sacola ativa, inserir produtos em sacola ou registrar venda THEN o sistema SHALL responder HTTP 404 com a mensagem "Client not found".
+
+**Independent Test**: Excluir um cliente sem sacola ativa e tentar cada uma das quatro operações com o `client_id` dele; todas respondem 404.
+
+---
+
 ## Edge Cases
 
 - IF um usuário referencia um cliente excluído logicamente da própria loja THEN o sistema SHALL tratá-lo como de outra loja: HTTP 404 "Client not found" (comportamento de STAB-22 preservado).
@@ -180,8 +194,9 @@ Hoje o backend tem um único espaço de dados: todo usuário autenticado lê e a
 | TEN-24 | P1: Identidade do tenant vem do token | Implementing | Implemented (T2) |
 | TEN-25 | P1: Identidade do tenant vem do token | Implementing | Implemented (T3, T4, T5) |
 | TEN-26 | P1: Identidade do tenant vem do token | Implementing | Implemented (T12) |
+| TEN-27 | P1: Cliente excluído é inexistente | Implementing | Implemented (verification fix) |
 
-**Coverage:** 26 total, 0 mapped to tasks, 26 unmapped ⚠️
+**Coverage:** 27 total, 27 mapped to tasks (TEN-27 to the verification fix), 0 unmapped
 
 ---
 

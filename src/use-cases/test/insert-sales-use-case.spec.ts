@@ -333,4 +333,36 @@ describe('InsertSalesUseCase', () => {
       (await productRepository.findById(product.id, user_id))?.is_sold,
     ).toBe(false)
   })
+
+  it('rejects a deleted client of the tenant and persists no sale', async () => {
+    const client = await clientRepository.create({
+      name: 'Ana',
+      instagram_name: '@ana',
+      email: 'ana@example.com',
+      user_id,
+    })
+    await clientRepository.softDelete(client.id, user_id)
+    const product = await createProduct(StockType.single, 1)
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [product.id],
+        client_id: client.id,
+      }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [product.id],
+        client_id: client.id,
+      }),
+    ).rejects.toThrowError('Client not found')
+
+    expect(salesRepository.sales).toHaveLength(0)
+    expect(
+      (await productRepository.findById(product.id, user_id))?.is_sold,
+    ).toBe(false)
+  })
 })

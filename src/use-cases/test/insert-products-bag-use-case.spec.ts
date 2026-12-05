@@ -276,4 +276,20 @@ describe('InsertProductsInBagUseCase', () => {
     expect(bagProductsRepository.bagProducts).toHaveLength(0)
     expect(bagProductsRepository.createManyCalls).toBe(0)
   })
+
+  it('rejects a deleted client of the tenant with ClientNotFoundError', async () => {
+    const client_id = await createClient()
+    await clientRepository.softDelete(client_id, user_id)
+    const product = await createSoldProduct()
+
+    await expect(() =>
+      sut.execute({ user_id, client_id, product_list: [product.id] }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      sut.execute({ user_id, client_id, product_list: [product.id] }),
+    ).rejects.toThrowError('Client not found')
+
+    expect(bagProductsRepository.bagProducts).toHaveLength(0)
+  })
 })

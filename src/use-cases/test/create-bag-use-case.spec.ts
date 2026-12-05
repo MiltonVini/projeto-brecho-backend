@@ -98,5 +98,9 @@ describe('CreateBagUseCase', () => {
     await expect(() =>
       createBagUseCase.execute({ client_id, user_id }),
     ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      createBagUseCase.execute({ client_id, user_id }),
+    ).rejects.toThrowError('Client not found')
   })
 })

@@ -445,6 +445,18 @@ Proof: run unit | ✓ GetBagsUseCase > returns an empty list for a new tenant
 **C37** - Todas as rotas do contrato continuam registradas com o mesmo método e caminho (TEN-26, AC 3)
 Proof: run unit | ✓ api contract routes > registers every route of the api contract
 
+**C38** - Venda com cliente excluído logicamente da própria loja responde "Client not found" sem gravar (TEN-27, AC 1)
+Proof: run unit | ✓ InsertSalesUseCase > rejects a deleted client of the tenant and persists no sale
+
+**C39** - Sacola ativa de cliente excluído logicamente responde "Client not found" (TEN-27, AC 1)
+Proof: run unit | ✓ GetActiveClientBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError
+
+**C40** - Inserção em sacola com cliente excluído logicamente responde "Client not found" (TEN-27, AC 1)
+Proof: run unit | ✓ InsertProductsInBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError
+
+**C41** - Criar sacola para cliente excluído logicamente responde "Client not found" (TEN-27, AC 1)
+Proof: run unit | ✓ CreateBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError
+
 ---
 
 ## Handoff

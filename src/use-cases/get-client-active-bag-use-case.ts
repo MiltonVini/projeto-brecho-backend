@@ -22,7 +22,7 @@ export class GetActiveClientBagUseCase {
       data.user_id,
     )
 
-    if (!client) {
+    if (!client || client.deleted_at) {
       throw new ClientNotFoundError()
     }
 

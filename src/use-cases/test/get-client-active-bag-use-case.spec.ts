@@ -49,4 +49,17 @@ describe('GetActiveClientBagUseCase', () => {
       sut.execute({ client_id: foreign.id, user_id }),
     ).rejects.toThrowError('Client not found')
   })
+
+  it('rejects a deleted client of the tenant with ClientNotFoundError', async () => {
+    const client = await createClient()
+    await clientRepository.softDelete(client.id, user_id)
+
+    await expect(() =>
+      sut.execute({ client_id: client.id, user_id }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      sut.execute({ client_id: client.id, user_id }),
+    ).rejects.toThrowError('Client not found')
+  })
 })
