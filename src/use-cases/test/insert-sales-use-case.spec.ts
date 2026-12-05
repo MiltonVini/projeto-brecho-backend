@@ -3,14 +3,20 @@ import { randomUUID } from 'crypto'
 import { StockType } from '@prisma/client'
 import { InMemoryProductRepository } from '@/repositories/in-memory/in-memory-products-repository'
 import { InMemorySalesRepository } from '@/repositories/in-memory/in-memory-sales-repository'
+import { InMemoryClientRepository } from '@/repositories/in-memory/in-memory-client-repository'
+import { InMemoryBagRepository } from '@/repositories/in-memory/in-memory-bag-repository'
 import { InsertSalesUseCase } from '../insert-sales-use-case'
 import { ProductAlreadySoldError } from '../errors/product-already-sold-error'
 import { InsufficientStockError } from '../errors/insufficient-stock-error'
 import { EmptyProductListError } from '../errors/empty-product-list-error'
 import { ProductNotFoundError } from '../errors/product-not-found-error'
+import { ClientNotFoundError } from '../errors/client-not-found-error'
+import { BagNotFoundError } from '../errors/bag-not-found-error'
 
 let productRepository: InMemoryProductRepository
 let salesRepository: InMemorySalesRepository
+let clientRepository: InMemoryClientRepository
+let bagRepository: InMemoryBagRepository
 let sut: InsertSalesUseCase
 let user_id: string
 
@@ -33,7 +39,14 @@ describe('InsertSalesUseCase', () => {
   beforeEach(() => {
     productRepository = new InMemoryProductRepository()
     salesRepository = new InMemorySalesRepository(productRepository)
-    sut = new InsertSalesUseCase(salesRepository, productRepository)
+    clientRepository = new InMemoryClientRepository()
+    bagRepository = new InMemoryBagRepository(productRepository)
+    sut = new InsertSalesUseCase(
+      salesRepository,
+      productRepository,
+      clientRepository,
+      bagRepository,
+    )
     user_id = randomUUID()
   })
 
@@ -73,11 +86,12 @@ describe('InsertSalesUseCase', () => {
     const first = await createProduct(StockType.single, 1)
     const second = await createProduct(StockType.single, 1)
     const third = await createProduct(StockType.single, 1)
+    const bag = await bagRepository.create({ client_id: randomUUID(), user_id })
 
     await sut.execute({
       user_id,
       product_list: [first.id, second.id, third.id],
-      bag_id: 'bag-1',
+      bag_id: bag.id,
     })
 
     expect(salesRepository.insertTransactionCalls).toBe(1)
@@ -85,7 +99,7 @@ describe('InsertSalesUseCase', () => {
     expect(
       new Set(salesRepository.sales.map((sale) => sale.sale_id)).size,
     ).toBe(1)
-    expect(salesRepository.sales.every((sale) => sale.bag_id === 'bag-1')).toBe(
+    expect(salesRepository.sales.every((sale) => sale.bag_id === bag.id)).toBe(
       true,
     )
   })
@@ -257,5 +271,66 @@ describe('InsertSalesUseCase', () => {
     )
     expect(created).toHaveLength(2)
     expect(created.every((s) => s.sale_id === 8n)).toBe(true)
+  })
+  it('rejects a client of another tenant and persists no sale', async () => {
+    const otherTenant = randomUUID()
+    const foreignClient = await clientRepository.create({
+      name: 'Ana',
+      instagram_name: '@ana',
+      email: 'ana@example.com',
+      user_id: otherTenant,
+    })
+    const product = await createProduct(StockType.single, 1)
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [product.id],
+        client_id: foreignClient.id,
+      }),
+    ).rejects.toBeInstanceOf(ClientNotFoundError)
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [product.id],
+        client_id: foreignClient.id,
+      }),
+    ).rejects.toThrowError('Client not found')
+
+    expect(salesRepository.sales).toHaveLength(0)
+    expect(
+      (await productRepository.findById(product.id, user_id))?.is_sold,
+    ).toBe(false)
+  })
+
+  it('rejects a bag of another tenant and persists no sale', async () => {
+    const otherTenant = randomUUID()
+    const foreignBag = await bagRepository.create({
+      client_id: randomUUID(),
+      user_id: otherTenant,
+    })
+    const product = await createProduct(StockType.single, 1)
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [product.id],
+        bag_id: foreignBag.id,
+      }),
+    ).rejects.toBeInstanceOf(BagNotFoundError)
+
+    await expect(() =>
+      sut.execute({
+        user_id,
+        product_list: [product.id],
+        bag_id: foreignBag.id,
+      }),
+    ).rejects.toThrowError('Bag not found')
+
+    expect(salesRepository.sales).toHaveLength(0)
+    expect(
+      (await productRepository.findById(product.id, user_id))?.is_sold,
+    ).toBe(false)
   })
 })

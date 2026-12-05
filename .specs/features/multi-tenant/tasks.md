@@ -293,7 +293,7 @@ T9 → T10 → T11 → T12
 
 ---
 
-### T11: Venda só com cliente e sacola da loja
+### T11: ✅ Venda só com cliente e sacola da loja
 
 **What**: `InsertSalesUseCase` recebe `IClientRepository` e `IBagRepository` e valida cliente → sacola antes dos produtos; o controller mapeia `ClientNotFoundError` e `BagNotFoundError` → 404.
 **Where**: `src/use-cases/insert-sales-use-case.ts` (+ controller, spec)
@@ -303,9 +303,9 @@ T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] `client_id` de outra loja → `ClientNotFoundError`, sem nenhuma linha em `sales`
-- [ ] `bag_id` de outra loja → `BagNotFoundError`, sem nenhuma linha em `sales`
-- [ ] Gate rápido passa
+- [x] `client_id` de outra loja → `ClientNotFoundError`, sem nenhuma linha em `sales`
+- [x] `bag_id` de outra loja → `BagNotFoundError`, sem nenhuma linha em `sales`
+- [x] Gate rápido passa
 
 **Tests**: unit
 **Gate**: quick
