@@ -62,6 +62,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md C30 (use-cases)
 - last seen: 2026-11-29T02:03:21Z
 
+### L-009 - Give every spec Edge Case a requirement ID and a check, or it ships untested and inconsistent across use cases.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `use-cases` · harmful: 0
+- features: multi-tenant
+- evidence: src/use-cases/insert-sales-use-case.ts:49 (use-cases) (+2 more)
+- last seen: 2026-12-05T15:03:37Z
+
+### L-010 - Validate the type of every JWT claim the middleware exposes, not only its presence, since jsonwebtoken returns any JSON value.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `middlewares` · harmful: 0
+- features: multi-tenant
+- evidence: src/middlewares/ensure-authenticated.ts:24 (middlewares)
+- last seen: 2026-12-05T15:03:38Z
+
+### L-011 - Prove an API contract criterion by sending an empty body to each route and asserting the exact Zod issue keys, not only that the route is registered.
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: multi-tenant
+- evidence: src/http/test/routes-contract.spec.ts (C37) (routes)
+- last seen: 2026-12-05T15:03:38Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
