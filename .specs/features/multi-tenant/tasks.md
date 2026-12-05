@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/multi-tenant/design.md`
-**Status**: In Progress
+**Status**: Done
 **Approved**: 2026-12-05 - user: "Aprovado, pode executar!"
 **Build**: `npm run build; npx tsc --noEmit; npx eslint src --ext .ts`
 **Run unit**: `npx vitest run --reporter=verbose`
@@ -468,7 +468,7 @@ Proof: run unit | ✓ api contract routes > requires the contract body fields on
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Verifier round 1 at `5243f36` - returned (FAIL, 5 findings) (screens sub-agent not needed: no criterion cites a capture)
+**Dispatched:** Verifier round 1 at `5243f36` - returned (FAIL, 5 findings, all closed at 31ae9c3) (screens sub-agent not needed: no criterion cites a capture)
 **Walked:** none
 
 ---

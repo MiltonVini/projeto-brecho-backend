@@ -1,9 +1,9 @@
 # multi-tenant proofs
 
-**HEAD**: 5243f36
+**HEAD**: 31ae9c3
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 40 pass, 0 fail
+**Result**: 46 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -44,6 +44,12 @@
 | C35 | `run unit / ✓ GetProductsUseCase > returns an empty list for a new tenant` | pass |
 | C36 | `run unit / ✓ GetBagsUseCase > returns an empty list for a new tenant` | pass |
 | C37 | `run unit / ✓ api contract routes > registers every route of the api contract` | pass |
+| C38 | `run unit / ✓ InsertSalesUseCase > rejects a deleted client of the tenant and persists no sale` | pass |
+| C39 | `run unit / ✓ GetActiveClientBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError` | pass |
+| C40 | `run unit / ✓ InsertProductsInBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError` | pass |
+| C41 | `run unit / ✓ CreateBagUseCase > rejects a deleted client of the tenant with ClientNotFoundError` | pass |
+| C42 | `run unit / ✓ ensureAuthenticated > responds 401 when the token sub is not a non-empty string` | pass |
+| C43 | `run unit / ✓ api contract routes > requires the contract body fields on every POST route` | pass |
 | Build | `npm run build` | pass |
 | Build | `npx tsc --noEmit` | pass |
 | Build | `npx eslint src --ext .ts` | pass |
@@ -53,19 +59,19 @@
 `Run unit` - exit 0
 
 ```
-   Start at  11:56:33
-   Duration  1.44s (transform 692ms, setup 0ms, collect 2.01s, tests 243ms, environment 4ms, prepare 1.47s)
-
-stderr | src/http/test/error-handler.spec.ts > errorHandler > responds 500 when the route throws an unexpected error
-Error: unexpected failure
-    at Object.<anonymous> (/home/milton/projeto-brecho/src/http/test/error-handler.spec.ts:14:13)
-    at preHandlerCallbackInner (/home/milton/projeto-brecho/node_modules/fastify/lib/handleRequest.js:161:24)
-    at preHandlerCallback (/home/milton/projeto-brecho/node_modules/fastify/lib/handleRequest.js:129:5)
-    at validationCompleted (/home/milton/projeto-brecho/node_modules/fastify/lib/handleRequest.js:119:5)
-    at preValidationCallback (/home/milton/projeto-brecho/node_modules/fastify/lib/handleRequest.js:96:5)
-    at handler (/home/milton/projeto-brecho/node_modules/fastify/lib/handleRequest.js:73:7)
-    at Object.handleRequest (/home/milton/projeto-brecho/node_modules/fastify/lib/handleRequest.js:29:5)
-    at runPreParsing (/home/milton/projeto-brecho/node_modules/fastify/lib/route.js:571:19)
-    at Object.routeHandler [as handler] (/home/milton/projeto-brecho/node_modules/fastify/lib/route.js:491:7)
-    at Router.callHandler (/home/milton/projeto-brecho/node_modules/find-my-way/index.js:562:14)
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      expected: "'single' | 'multiple'",
+      received: 'undefined',
+      code: 'invalid_type',
+      path: [Array],
+      message: 'Required'
+    }
+  ],
+  addIssue: [Function (anonymous)],
+  addIssues: [Function (anonymous)]
+}
 ```

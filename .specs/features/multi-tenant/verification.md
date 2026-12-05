@@ -1,7 +1,8 @@
 # Multi-Tenant verification
 
-**Verdict**: FAIL
-**Proofs**: `proofs.md` at 5243f36
+**Verdict**: PASS
+**Round 1**: FAIL with 5 findings, all closed by the commits in `Closed`; C38-C43 were added by the fix and are judged by the author, failing before their fix commit and green at 31ae9c3 (no second Verifier, per the skill)
+**Proofs**: `proofs.md` at 5243f36 (round 1); round 2 at 31ae9c3, 46 pass
 **Verifier**: independent sub-agent (author != verifier)
 
 ## Checks
@@ -45,13 +46,19 @@
 | C35 | `get-all-products-use-case.spec.ts` `returns an empty list for a new tenant` | yes |
 | C36 | `get-all-bags-use-case.spec.ts` `returns an empty list for a new tenant` | yes |
 | C37 | `routes-contract.spec.ts` `registers every route of the api contract` | partly - holds the route list (method + path), but TEN-26 also fixes input payloads and response fields, and no test asserts those |
+| C38 | `insert-sales-use-case.spec.ts` `rejects a deleted client of the tenant and persists no sale` | yes - added in the fix for finding 1; asserts the class, the message and that no sale row and no product change happened; failed before eef937a |
+| C39 | `get-client-active-bag-use-case.spec.ts` `rejects a deleted client of the tenant with ClientNotFoundError` | yes - added in the fix for finding 2; asserts class and message; failed before eef937a |
+| C40 | `insert-products-bag-use-case.spec.ts` `rejects a deleted client of the tenant with ClientNotFoundError` | yes - added in the fix for finding 3; asserts class, message and no bag product; failed before eef937a |
+| C41 | `create-bag-use-case.spec.ts` `rejects a deleted client of the tenant with ClientNotFoundError` | yes - existing test, message assertion added in eef937a |
+| C42 | `ensure-authenticated.spec.ts` `responds 401 when the token sub is not a non-empty string` | yes - added in the fix for finding 4; covers `sub: 123` and `sub: ''`; failed before 8e98712 |
+| C43 | `routes-contract.spec.ts` `requires the contract body fields on every POST route` | yes - added in the fix for finding 5; asserts status 400 and the exact required field set per POST route |
 
 ## Findings
 
 | Finding | Evidence | Fix | Closed |
 | --- | --- | --- | --- |
-| A soft-deleted client of your own store is accepted on `POST /sales`: the sale is recorded and the response is 201, but the Edge Case says 404 "Client not found" | `src/use-cases/insert-sales-use-case.ts:49` - `if (!client)` with no `deleted_at` check; verifier probe P1 resolved instead of rejecting and wrote a sale row | treat `client.deleted_at` as not found (`if (!client \|\| client.deleted_at)`), as `create-bag-use-case.ts:26` does, and add a spec | |
-| A soft-deleted client of your own store answers 200 `null` on `GET /clients/:client_id/active-bag` instead of 404 "Client not found" (Edge Case) | `src/use-cases/get-client-active-bag-use-case.ts:25` - `if (!client)`; probe P2 resolved `null` | same `deleted_at` check, plus a spec | |
-| A soft-deleted client of your own store answers 409 "Client does not have an active bag." on `POST /bags/products` instead of 404 "Client not found" (Edge Case) | `src/use-cases/insert-products-bag.ts:41` - `if (!client)`; probe P3 rejected with `ClientHasNoActiveBagError` | same `deleted_at` check, plus a spec | |
-| The middleware accepts a non-string `sub`: `request.user_id` becomes the number `123`, so a Prisma query later fails with 500 instead of 401. design.md requires `sub` to be a non-empty string | `src/middlewares/ensure-authenticated.ts:24` - `!payload.sub` only; probe P10 got 200 with `{"user_id":123,"type":"number"}` | `if (typeof payload === 'string' \|\| typeof payload.sub !== 'string' \|\| payload.sub === '')`, and add a case to `ensure-authenticated.spec.ts` | |
-| C37's test is looser than TEN-26: it checks that each route is registered by method and path, but not the input payloads or that no response field was removed or renamed | `src/http/test/routes-contract.spec.ts:30-36` - only `app.hasRoute`; a renamed body field or a dropped response field passes. Manual diff review found no payload or response-field change in 0a69882..5243f36 | add an assertion on the Zod body keys of the contract `POST` routes (or record TEN-26's payload and response half as a review-only item in the matrix) | |
+| A soft-deleted client of your own store is accepted on `POST /sales`: the sale is recorded and the response is 201, but the Edge Case says 404 "Client not found" | `src/use-cases/insert-sales-use-case.ts:49` - `if (!client)` with no `deleted_at` check; verifier probe P1 resolved instead of rejecting and wrote a sale row | treat `client.deleted_at` as not found (`if (!client \|\| client.deleted_at)`), as `create-bag-use-case.ts:26` does, and add a spec || eef937a - C38 |
+| A soft-deleted client of your own store answers 200 `null` on `GET /clients/:client_id/active-bag` instead of 404 "Client not found" (Edge Case) | `src/use-cases/get-client-active-bag-use-case.ts:25` - `if (!client)`; probe P2 resolved `null` | same `deleted_at` check, plus a spec || eef937a - C39 |
+| A soft-deleted client of your own store answers 409 "Client does not have an active bag." on `POST /bags/products` instead of 404 "Client not found" (Edge Case) | `src/use-cases/insert-products-bag.ts:41` - `if (!client)`; probe P3 rejected with `ClientHasNoActiveBagError` | same `deleted_at` check, plus a spec || eef937a - C40 |
+| The middleware accepts a non-string `sub`: `request.user_id` becomes the number `123`, so a Prisma query later fails with 500 instead of 401. design.md requires `sub` to be a non-empty string | `src/middlewares/ensure-authenticated.ts:24` - `!payload.sub` only; probe P10 got 200 with `{"user_id":123,"type":"number"}` | `if (typeof payload === 'string' \|\| typeof payload.sub !== 'string' \|\| payload.sub === '')`, and add a case to `ensure-authenticated.spec.ts` || 8e98712 - C42 |
+| C37's test is looser than TEN-26: it checks that each route is registered by method and path, but not the input payloads or that no response field was removed or renamed | `src/http/test/routes-contract.spec.ts:30-36` - only `app.hasRoute`; a renamed body field or a dropped response field passes. Manual diff review found no payload or response-field change in 0a69882..5243f36 | add an assertion on the Zod body keys of the contract `POST` routes (or record TEN-26's payload and response half as a review-only item in the matrix) || 31ae9c3 - C43 (payload keys); response-field half stays a review item, confirmed by the verifier's diff review |
