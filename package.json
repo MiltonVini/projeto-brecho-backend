@@ -6,7 +6,7 @@
   "scripts": {
     "start:dev": "tsx watch src/server.ts",
     "start": "prisma migrate deploy && node build/server.cjs",
-    "build": "tsup src --out-dir build",
+    "build": "prisma generate && tsup src --out-dir build",
     "test": "vitest"
   },
   "keywords": [],
