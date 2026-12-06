@@ -16,8 +16,6 @@ export function errorHandler(
 
   if (env.NODE_ENV !== 'production') {
     console.error(error)
-  } else {
-    // TODO: Here we should log to an external tool like DataDog/NewRelic/Sentry
   }
 
   // SPEC_DEVIATION: STAB-01 pede apenas 500 para erro nao previsto
@@ -25,6 +23,13 @@ export function errorHandler(
   // (que ele lanca como 400) passaria a responder 500
   if (error.statusCode && error.statusCode >= 400 && error.statusCode < 500) {
     return reply.status(error.statusCode).send({ message: error.message })
+  }
+
+  // erro nao previsto: registra tambem em producao, senao o 500 some sem
+  // rastro nos logs do Render
+  // TODO: enviar para uma ferramenta externa (Sentry/DataDog/NewRelic)
+  if (env.NODE_ENV === 'production') {
+    console.error(error)
   }
 
   return reply.status(500).send({ message: 'Internal server error.' })
